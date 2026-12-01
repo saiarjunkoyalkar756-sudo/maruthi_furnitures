@@ -23,34 +23,69 @@ const CATEGORIES = [
 ]
 
 const PRODUCTS = [
-  { name: 'Rebonded Eurotop Mattress', cat: 'mattress', desc: 'Doctor-approved 7-zone spinal alignment', sizes: '72x36, 75x36, King', tag: 'Certified', icon: '🛏️' },
-  { name: '32D Foam Mattress', cat: 'mattress', desc: 'Premium 32-density jacquard fabric', sizes: '72x36, 75x36, 72x48', tag: 'Best Seller', icon: '🛏️' },
-  { name: '28D Comfort Mattress', cat: 'mattress', desc: 'Balanced comfort, satin or jacquard', sizes: '72x36, 75x36', tag: 'Value', icon: '🛏️' },
-  { name: 'P.C 48 Steel Almirah', cat: 'almirah', desc: '18-gauge steel, multi-point lock, mirror', sizes: '48" Height', tag: 'Heavy Duty', icon: '🗄️' },
-  { name: 'P.C 46 Steel Almirah', cat: 'almirah', desc: 'Powder-coated, spacious shelves', sizes: '46" Height', tag: 'Popular', icon: '🗄️' },
-  { name: 'Family Steel Almirah', cat: 'almirah', desc: 'Lightweight, elegant finish', sizes: '38" Height', tag: 'Family', icon: '🗄️' },
-  { name: '2.5ft Double Door Vanity', cat: 'dressing', desc: 'Full mirror, concealed shelves, gloss finish', sizes: '2 & 2.5 Feet', tag: 'Premium', icon: '🪞' },
-  { name: '2ft Dressing Table', cat: 'dressing', desc: 'Compact vanity, crystal mirror, storage', sizes: '2 Feet', tag: 'Compact', icon: '🪞' },
-  { name: 'Cool Xpert Tower Cooler', cat: 'cooling', desc: 'Copper motor, honeycomb pads, powerful airflow', sizes: 'Tower & Top', tag: 'Summer', icon: '❄️' },
-  { name: 'Everest Air Cooler', cat: 'cooling', desc: 'Efficient cooling, large capacity', sizes: 'Standard', tag: 'Economy', icon: '❄️' },
-  { name: 'Sofa Cushion Set (3+1+1)', cat: 'sofa', desc: '40-density foam, imported fabric covers', sizes: '75x36, 75x48', tag: 'Custom', icon: '🛋️' },
-  { name: 'E/P Foam Mattress 4"', cat: 'mattress', desc: 'Economical, guest room use', sizes: '75x36', tag: 'Budget', icon: '🛏️' },
+  { name: 'Rebonded Eurotop Mattress', cat: 'mattress', desc: 'Doctor-approved 7-zone spinal alignment', sizes: '72x36, 75x36, King', tag: 'Certified', icon: 'bed' },
+  { name: '32D Foam Mattress', cat: 'mattress', desc: 'Premium 32-density jacquard fabric', sizes: '72x36, 75x36, 72x48', tag: 'Best Seller', icon: 'bed' },
+  { name: '28D Comfort Mattress', cat: 'mattress', desc: 'Balanced comfort, satin or jacquard', sizes: '72x36, 75x36', tag: 'Value', icon: 'bed' },
+  { name: 'P.C 48 Steel Almirah', cat: 'almirah', desc: '18-gauge steel, multi-point lock, mirror', sizes: '48 in Height', tag: 'Heavy Duty', icon: 'cabinet' },
+  { name: 'P.C 46 Steel Almirah', cat: 'almirah', desc: 'Powder-coated, spacious shelves', sizes: '46 in Height', tag: 'Popular', icon: 'cabinet' },
+  { name: 'Family Steel Almirah', cat: 'almirah', desc: 'Lightweight, elegant finish', sizes: '38 in Height', tag: 'Family', icon: 'cabinet' },
+  { name: '2.5ft Double Door Vanity', cat: 'dressing', desc: 'Full mirror, concealed shelves, gloss finish', sizes: '2 & 2.5 Feet', tag: 'Premium', icon: 'mirror' },
+  { name: '2ft Dressing Table', cat: 'dressing', desc: 'Compact vanity, crystal mirror, storage', sizes: '2 Feet', tag: 'Compact', icon: 'mirror' },
+  { name: 'Cool Xpert Tower Cooler', cat: 'cooling', desc: 'Copper motor, honeycomb pads, powerful airflow', sizes: 'Tower & Top', tag: 'Summer', icon: 'snowflake' },
+  { name: 'Everest Air Cooler', cat: 'cooling', desc: 'Efficient cooling, large capacity', sizes: 'Standard', tag: 'Economy', icon: 'snowflake' },
+  { name: 'Sofa Cushion Set (3+1+1)', cat: 'sofa', desc: '40-density foam, imported fabric covers', sizes: '75x36, 75x48', tag: 'Custom', icon: 'sofa' },
+  { name: 'E/P Foam Mattress 4in', cat: 'mattress', desc: 'Economical, guest room use', sizes: '75x36', tag: 'Budget', icon: 'bed' },
 ]
+
+const FEATURE_ICONS: Record<string, string> = {
+  bed: 'M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 18h18M3 18v2M21 18v2M7 9V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3',
+  cabinet: 'M4 4h16v16H4zM4 12h16M8 4v16M8 8h.01M8 16h.01',
+  mirror: 'M12 3a7 7 0 0 0-7 7c0 3.5 2 6.5 5 8v3h4v-3c3-1.5 5-4.5 5-8a7 7 0 0 0-7-7z',
+  snowflake: 'M12 2v20M2 12h20M5 5l14 14M19 5L5 19M9 7l3-2 3 2M9 17l3 2 3-2M7 9l-2 3 2 3M17 9l2 3-2 3',
+  sofa: 'M3 12V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4M3 12a2 2 0 0 0-2 2v4a1 1 0 0 0 1 1h1v-3h18v3h1a1 1 0 0 0 1-1v-4a2 2 0 0 0-2-2M5 18v2M19 18v2M7 8h10v4H7z',
+}
+
+function ProductIcon({ name, className }: { name: string; className?: string }) {
+  const path = FEATURE_ICONS[name] || FEATURE_ICONS.bed
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d={path} />
+    </svg>
+  )
+}
 
 const FEATURES = [
-  { icon: '🛡️', title: '10-Year Warranty', desc: 'Anti-termite guarantee on teak & steel products' },
-  { icon: '🚚', title: 'Free Delivery', desc: 'White-glove setup across Siddipet mandals' },
-  { icon: '💳', title: 'UPI & Card', desc: 'PhonePe, GPay, Paytm, card, cash, EMI options' },
-  { icon: '🔧', title: 'Custom Sizing', desc: 'Bespoke dimensions for mattresses & sofas' },
-  { icon: '📋', title: 'GST Invoice', desc: 'Proper billing with GST, credit available' },
-  { icon: '🏪', title: '15+ Years', desc: 'Trusted since 2010, 5000+ customers' },
+  { icon: 'shield', title: '10-Year Warranty', desc: 'Anti-termite guarantee on teak & steel products' },
+  { icon: 'truck', title: 'Free Delivery', desc: 'White-glove setup across Siddipet mandals' },
+  { icon: 'card', title: 'UPI & Card', desc: 'PhonePe, GPay, Paytm, card, cash, EMI options' },
+  { icon: 'tool', title: 'Custom Sizing', desc: 'Bespoke dimensions for mattresses & sofas' },
+  { icon: 'doc', title: 'GST Invoice', desc: 'Proper billing with GST, credit available' },
+  { icon: 'shop', title: '15+ Years', desc: 'Trusted since 2010, 5000+ customers' },
 ]
 
+const FEATURE_SVG: Record<string, string> = {
+  shield: 'M12 3l8 3v6c0 4.5-3 7.5-8 9-5-1.5-8-4.5-8-9V6l8-3z',
+  truck: 'M3 7h11v8H3zM14 10h4l3 3v2h-7zM7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  tool: 'M14 7a3 3 0 1 0-4 4l-7 7 2 2 7-7a3 3 0 0 0 4-4l-2-2z',
+  doc: 'M6 2h8l4 4v16H6zM14 2v4h4M8 12h8M8 16h6M8 8h4',
+  shop: 'M4 9h16v11H4zM4 9l1-5h14l1 5M9 14h6v6H9z',
+}
+
+function FeatureIcon({ name, className }: { name: string; className?: string }) {
+  const path = FEATURE_SVG[name] || FEATURE_SVG.shield
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d={path} />
+    </svg>
+  )
+}
+
 const FLOATING_CARDS = [
-  { icon: '🛏️', label: 'Mattresses', sub: 'Orthopedic', depth: 60, top: '15%', left: '8%', delay: 0 },
-  { icon: '🗄️', label: 'Almirahs', sub: '18-Gauge Steel', depth: 40, top: '60%', left: '5%', delay: 0.5 },
-  { icon: '🪞', label: 'Dressing', sub: 'Premium Finish', depth: 80, top: '20%', left: '82%', delay: 1 },
-  { icon: '❄️', label: 'Coolers', sub: 'Copper Motor', depth: 50, top: '65%', left: '85%', delay: 1.5 },
+  { icon: 'bed', label: 'Mattresses', sub: 'Orthopedic', depth: 60, top: '15%', left: '8%', delay: 0 },
+  { icon: 'cabinet', label: 'Almirahs', sub: '18-Gauge Steel', depth: 40, top: '60%', left: '5%', delay: 0.5 },
+  { icon: 'mirror', label: 'Dressing', sub: 'Premium Finish', depth: 80, top: '20%', left: '82%', delay: 1 },
+  { icon: 'snowflake', label: 'Coolers', sub: 'Copper Motor', depth: 50, top: '65%', left: '85%', delay: 1.5 },
 ]
 
 /* === ANIMATION VARIANTS === */
@@ -136,7 +171,7 @@ export default function MarketingHome() {
 
   return (
     <div className="relative min-h-screen bg-[#0a0a0f] text-white overflow-x-hidden">
-      {/* ====== BACKGROUND LAYERS ====== */}
+      {/* BACKGROUND LAYERS */}
       <ParticleCanvas className="fixed inset-0 z-0 pointer-events-none" />
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div className="absolute top-[10%] left-[15%] w-[500px] h-[500px] bg-gold-600/15 rounded-full blur-[120px] animate-glow-pulse" />
@@ -144,7 +179,7 @@ export default function MarketingHome() {
         <div className="absolute top-[50%] left-[50%] w-[600px] h-[600px] bg-amber-500/8 rounded-full blur-[140px]" />
       </div>
 
-      {/* ====== NAVBAR ====== */}
+      {/* NAVBAR */}
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
@@ -157,7 +192,7 @@ export default function MarketingHome() {
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-white font-bold text-lg shadow-glow-gold">M</div>
               <div className="hidden sm:block">
                 <div className="font-bold text-sm tracking-wide">MARUTHI FURNITURES</div>
-                <div className="text-[9px] text-gold-400 tracking-widest">& MATTRESSES · SIDDIPET</div>
+                <div className="text-[9px] text-gold-400 tracking-widest">MATTRESSES | SIDDIPET</div>
               </div>
             </motion.div>
 
@@ -184,7 +219,10 @@ export default function MarketingHome() {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-green-500/20 transition-all"
-              >💬 WhatsApp</motion.a>
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm5.3 14.1c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.3-.1.4.2.4.7 1.2 1.4 1.8 1 .9 1.8 1.1 2 1.2.2.1.3.1.4-.1l.5-.6c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/></svg>
+                WhatsApp
+              </motion.a>
               <button onClick={() => setMenuOpen(!menuOpen)} className="lg:hidden p-2 rounded-lg hover:bg-white/10">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={menuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} /></svg>
               </button>
@@ -192,7 +230,6 @@ export default function MarketingHome() {
           </div>
         </div>
 
-        {/* Mobile Menu */}
         <AnimatePresence>
           {menuOpen && (
             <motion.div
@@ -205,26 +242,24 @@ export default function MarketingHome() {
                 {[{ label: 'Products', href: '#products' }, { label: 'Why Us', href: '#features' }, { label: 'Showroom', href: '#visit' }, { label: 'Contact', href: '#contact' }].map(item => (
                   <a key={item.label} href={item.href} onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-white/70 py-2">{item.label}</a>
                 ))}
-                <a href={WA('Hello Maruthi Furnitures, I have an inquiry.')} target="_blank" className="block bg-green-600 text-white text-sm font-semibold px-4 py-3 rounded-xl text-center">💬 WhatsApp</a>
+                <a href={WA('Hello Maruthi Furnitures, I have an inquiry.')} target="_blank" className="block bg-green-600 text-white text-sm font-semibold px-4 py-3 rounded-xl text-center">WhatsApp</a>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </motion.nav>
 
-      {/* ====== HERO (3D PERSPECTIVE) ====== */}
+      {/* HERO 3D */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center z-10">
         <motion.div
           style={{ y: heroY, opacity: heroOpacity, scale: heroScale }}
           className="relative max-w-7xl mx-auto px-4 sm:px-6 w-full"
         >
-          {/* 3D Perspective Container */}
           <div style={{ perspective: '1200px' }}>
             <motion.div
               style={{ rotateX: heroRotateX, rotateY: heroRotateY, x: heroTranslateX, y: heroTranslateY, transformStyle: 'preserve-3d' }}
               className="relative"
             >
-              {/* Floating Glass Cards (background layer) */}
               {FLOATING_CARDS.map((card, i) => (
                 <motion.div
                   key={i}
@@ -232,19 +267,16 @@ export default function MarketingHome() {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.5 + card.delay, duration: 0.8, ease: 'backOut' }}
                   className="absolute hidden lg:block glass-card p-4 shadow-2xl"
-                  style={{
-                    top: card.top,
-                    left: card.left,
-                    transform: `translateZ(${card.depth}px)`,
-                    transformStyle: 'preserve-3d',
-                  }}
+                  style={{ top: card.top, left: card.left, transform: `translateZ(${card.depth}px)`, transformStyle: 'preserve-3d' }}
                 >
                   <motion.div
                     animate={{ y: [0, -15, 0] }}
                     transition={{ duration: 4 + i, repeat: Infinity, ease: 'easeInOut', delay: card.delay }}
                     className="flex items-center gap-3"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-500/30 to-gold-700/20 flex items-center justify-center text-2xl">{card.icon}</div>
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-500/30 to-gold-700/20 flex items-center justify-center">
+                      <ProductIcon name={card.icon} className="w-6 h-6 text-gold-300" />
+                    </div>
                     <div>
                       <div className="text-sm font-bold text-white">{card.label}</div>
                       <div className="text-[10px] text-gold-400">{card.sub}</div>
@@ -253,7 +285,6 @@ export default function MarketingHome() {
                 </motion.div>
               ))}
 
-              {/* Hero Content (front layer) */}
               <div className="text-center py-20" style={{ transform: 'translateZ(80px)', transformStyle: 'preserve-3d' }}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -270,7 +301,7 @@ export default function MarketingHome() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3, duration: 0.8 }}
                   className="text-5xl sm:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight"
-                  style={{ fontFamily: 'Syne, system-ui, sans-serif' }}
+                  style={{ fontFamily: 'var(--font-display, Syne, system-ui, sans-serif)' }}
                 >
                   <span className="text-white">Furniture</span>
                   <br />
@@ -300,7 +331,8 @@ export default function MarketingHome() {
                     whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(217,119,6,0.5)' }}
                     whileTap={{ scale: 0.95 }}
                     className="inline-flex items-center gap-2 bg-gradient-to-r from-gold-500 to-gold-700 text-white font-semibold px-8 py-4 rounded-2xl shadow-glow-gold-lg transition-all"
-                  >Browse Products
+                  >
+                    Browse Products
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
                   </motion.a>
                   <motion.a
@@ -309,13 +341,14 @@ export default function MarketingHome() {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     className="inline-flex items-center gap-2 glass border border-white/20 text-white font-semibold px-8 py-4 rounded-2xl hover:border-green-400/50 transition-all"
-                  >💬 Get Catalog</motion.a>
+                  >
+                    Get Catalog
+                  </motion.a>
                 </motion.div>
               </div>
             </motion.div>
           </div>
 
-          {/* Scroll Indicator */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -328,20 +361,20 @@ export default function MarketingHome() {
               className="flex flex-col items-center gap-2"
             >
               <span className="text-[10px] text-white/40 tracking-widest uppercase">Scroll</span>
-              <svg className="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin=\"round\" strokeWidth={2} d=\"M19 14l-7 7m0 0l-7-7m7 7V3\" /></svg>
+              <svg className="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
             </motion.div>
           </motion.div>
         </motion.div>
       </section>
 
-      {/* ====== STATS ====== */}
-      <section className=\"relative z-10 py-20\">
+      {/* STATS */}
+      <section className="relative z-10 py-20">
         <motion.div
           variants={staggerContainer}
-          initial=\"hidden\"
-          whileInView=\"visible\"
+          initial="hidden"
+          whileInView="visible"
           viewport={{ once: true }}
-          className=\"max-w-5xl mx-auto px-4 grid grid-cols-3 gap-4 sm:gap-8\"
+          className="max-w-5xl mx-auto px-4 grid grid-cols-3 gap-4 sm:gap-8"
         >
           {[
             { value: 15, suffix: '+', label: 'Years Experience' },
@@ -356,7 +389,7 @@ export default function MarketingHome() {
         </motion.div>
       </section>
 
-      {/* ====== PRODUCTS ====== */}
+      {/* PRODUCTS */}
       <section id="products" className="relative z-10 py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <motion.div
@@ -367,7 +400,7 @@ export default function MarketingHome() {
             className="text-center mb-12"
           >
             <motion.div variants={fadeUp} className="text-sm font-bold text-gold-400 tracking-widest uppercase mb-2">Collection</motion.div>
-            <motion.h2 variants={fadeUp} className="text-4xl sm:text-5xl font-bold" style={{ fontFamily: 'Syne, sans-serif' }}>Products We Offer</motion.h2>
+            <motion.h2 variants={fadeUp} className="text-4xl sm:text-5xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>Products We Offer</motion.h2>
             <motion.p variants={fadeUp} className="text-white/50 mt-3 max-w-xl mx-auto">Premium furniture & mattresses. Wholesale & retail with custom sizing.</motion.p>
           </motion.div>
 
@@ -378,11 +411,7 @@ export default function MarketingHome() {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setActiveCat(cat.key)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                  activeCat === cat.key
-                    ? 'bg-gradient-to-r from-gold-500 to-gold-700 text-white shadow-glow-gold'
-                    : 'glass text-white/60 hover:text-white border border-white/10'
-                }`}
+                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${activeCat === cat.key ? 'bg-gradient-to-r from-gold-500 to-gold-700 text-white shadow-glow-gold' : 'glass text-white/60 hover:text-white border border-white/10'}`}
               >{cat.label}</motion.button>
             ))}
           </div>
@@ -397,16 +426,19 @@ export default function MarketingHome() {
             {filteredProducts.map((product, i) => (
               <motion.div key={product.name + i} variants={fadeUp}>
                 <TiltCard className="glass-card p-6 h-full hover:border-gold-500/30 transition-colors">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-800/10 flex items-center justify-center text-3xl mb-4">{product.icon}</div>
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-800/10 flex items-center justify-center mb-4">
+                    <ProductIcon name={product.icon} className="w-8 h-8 text-gold-300" />
+                  </div>
                   <span className="inline-block bg-gold-500/20 text-gold-300 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full mb-3">{product.tag}</span>
                   <h3 className="font-bold text-base text-white leading-snug">{product.name}</h3>
                   <p className="text-sm text-white/50 mt-2">{product.desc}</p>
-                  <div className="text-xs text-white/40 mt-2">📐 {product.sizes}</div>
+                  <div className="text-xs text-white/40 mt-2">Sizes: {product.sizes}</div>
                   <a
-                    href={WA(`Hello, I'm interested in: ${product.name}. Please share details.`)}
+                    href={WA(`Hello, I am interested in: ${product.name}. Please share details.`)}
                     target="_blank"
                     className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-green-400 hover:text-green-300 transition-colors"
-                  >💬 Inquire
+                  >
+                    Inquire
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                   </a>
                 </TiltCard>
@@ -427,12 +459,12 @@ export default function MarketingHome() {
               target="_blank"
               whileHover={{ scale: 1.05 }}
               className="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold-500 to-gold-700 text-white font-semibold px-6 py-3 rounded-xl shadow-glow-gold"
-            >💬 Get Wholesale Pricing</motion.a>
+            >Get Wholesale Pricing</motion.a>
           </motion.div>
         </div>
       </section>
 
-      {/* ====== FEATURES ====== */}
+      {/* FEATURES */}
       <section id="features" className="relative z-10 py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <motion.div
@@ -443,7 +475,7 @@ export default function MarketingHome() {
           >
             <motion.div variants={fadeUp} className="text-center mb-12">
               <div className="text-sm font-bold text-gold-400 tracking-widest uppercase mb-2">Why Choose Us</div>
-              <h2 className="text-4xl sm:text-5xl font-bold" style={{ fontFamily: 'Syne, sans-serif' }}>The Maruthi Advantage</h2>
+              <h2 className="text-4xl sm:text-5xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>The Maruthi Advantage</h2>
             </motion.div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -454,7 +486,9 @@ export default function MarketingHome() {
                   whileHover={{ y: -8 }}
                   className="glass-card p-6 group"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-800/10 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">{f.icon}</div>
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-800/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <FeatureIcon name={f.icon} className="w-7 h-7 text-gold-300" />
+                  </div>
                   <h3 className="font-bold text-base text-white">{f.title}</h3>
                   <p className="text-sm text-white/50 mt-2">{f.desc}</p>
                 </motion.div>
@@ -464,7 +498,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* ====== SHOWROOM ====== */}
+      {/* SHOWROOM */}
       <section id="visit" className="relative z-10 py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid lg:grid-cols-2 gap-8 items-center">
@@ -476,17 +510,19 @@ export default function MarketingHome() {
               className="space-y-6"
             >
               <div className="text-sm font-bold text-gold-400 tracking-widest uppercase">Visit Showroom</div>
-              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'Syne, sans-serif' }}>Experience Quality Firsthand</h2>
+              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>Experience Quality Firsthand</h2>
               <p className="text-white/50">Walk into our flagship showroom. Test mattress firmness, examine steel build quality, explore 100+ pieces on display.</p>
 
               <div className="space-y-3">
                 {[
-                  { icon: '📍', label: 'Address', value: 'Bypass Road, Mytri Vanam, Beside RS Metro Garden, Siddipet – 502103' },
-                  { icon: '🕘', label: 'Hours', value: 'Mon–Sun: 9:30 AM to 9:30 PM' },
-                  { icon: '📞', label: 'Phone', value: '+91 9908267125', link: 'tel:+919908267125' },
+                  { label: 'Address', value: 'Bypass Road, Mytri Vanam, Beside RS Metro Garden, Siddipet - 502103' },
+                  { label: 'Hours', value: 'Mon-Sun: 9:30 AM to 9:30 PM' },
+                  { label: 'Phone', value: '+91 9908267125', link: 'tel:+919908267125' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl glass flex items-center justify-center text-lg shrink-0">{item.icon}</div>
+                    <div className="w-10 h-10 rounded-xl glass flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={i === 0 ? 'M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z M12 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2z' : i === 1 ? 'M12 8v4l2 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' : 'M3 5a2 2 0 0 1 2-2h2l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v2a2 2 0 0 1-2 2A16 16 0 0 1 3 5z'} /></svg>
+                    </div>
                     <div>
                       <div className="text-[10px] text-white/40 uppercase tracking-wide font-bold">{item.label}</div>
                       {item.link ? (
@@ -505,13 +541,13 @@ export default function MarketingHome() {
                   target="_blank"
                   whileHover={{ scale: 1.05 }}
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-gold-500 to-gold-700 text-white font-semibold px-6 py-3 rounded-xl shadow-glow-gold"
-                >📍 Directions</motion.a>
+                >Directions</motion.a>
                 <motion.a
                   href={WA('I am planning a visit to your showroom.')}
                   target="_blank"
                   whileHover={{ scale: 1.05 }}
                   className="inline-flex items-center gap-2 glass border border-white/20 text-white font-semibold px-6 py-3 rounded-xl"
-                >💬 Schedule Visit</motion.a>
+                >Schedule Visit</motion.a>
               </div>
             </motion.div>
 
@@ -531,7 +567,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* ====== CTA ====== */}
+      {/* CTA */}
       <section id="contact" className="relative z-10 py-24">
         <div className="max-w-4xl mx-auto px-4">
           <motion.div
@@ -542,7 +578,7 @@ export default function MarketingHome() {
           >
             <div className="absolute inset-0 bg-gradient-to-br from-gold-600/20 via-transparent to-gold-800/20 animate-gradient-shift" style={{ backgroundSize: '200% 200%' }} />
             <div className="relative">
-              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'Syne, sans-serif' }}>Ready to Find Your Perfect Furniture?</h2>
+              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>Ready to Find Your Perfect Furniture?</h2>
               <p className="text-white/60 mt-3 text-lg">Get in touch today. Quick responses on WhatsApp.</p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                 <motion.a
@@ -551,20 +587,20 @@ export default function MarketingHome() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-green-500/30"
-                >💬 WhatsApp</motion.a>
+                >WhatsApp</motion.a>
                 <motion.a
                   href="tel:+919908267125"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className="inline-flex items-center gap-2 bg-white text-slate-900 font-bold px-8 py-4 rounded-2xl"
-                >📞 Call Now</motion.a>
+                >Call Now</motion.a>
               </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ====== FOOTER ====== */}
+      {/* FOOTER */}
       <footer className="relative z-10 glass-dark border-t border-white/5 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/5">
@@ -573,10 +609,10 @@ export default function MarketingHome() {
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-white font-bold text-lg">M</div>
                 <div>
                   <div className="font-bold text-white text-sm">MARUTHI FURNITURES</div>
-                  <div className="text-[9px] text-gold-400">& MATTRESSES · SIDDIPET</div>
+                  <div className="text-[9px] text-gold-400">MATTRESSES | SIDDIPET</div>
                 </div>
               </div>
-              <p className="text-sm text-white/40 max-w-md leading-relaxed">Siddipet's premier furniture showroom. Steel almirahs, orthopedic mattresses, dressing tables, air coolers, sofa cushions. Wholesale & retail since 2010.</p>
+              <p className="text-sm text-white/40 max-w-md leading-relaxed">Siddipet premier furniture showroom. Steel almirahs, orthopedic mattresses, dressing tables, air coolers, sofa cushions. Wholesale & retail since 2010.</p>
             </div>
             <div>
               <div className="text-xs font-bold text-white/60 uppercase tracking-wider mb-4">Links</div>
@@ -590,21 +626,21 @@ export default function MarketingHome() {
             <div>
               <div className="text-xs font-bold text-white/60 uppercase tracking-wider mb-4">Contact</div>
               <div className="space-y-2 text-sm text-white/40">
-                <div>📞 <a href="tel:+919908267125" className="hover:text-gold-400">+91 9908267125</a></div>
-                <div>✉️ maruthifurnitures001@gmail.com</div>
+                <div><a href="tel:+919908267125" className="hover:text-gold-400">+91 9908267125</a></div>
+                <div>maruthifurnitures001@gmail.com</div>
                 <div>UPI: paytm.s36d65m@pty</div>
-                <div className="pt-2"><a href={WA('')} target="_blank" className="text-green-400 font-semibold hover:text-green-300">💬 WhatsApp</a></div>
+                <div className="pt-2"><a href={WA('Hello')} target="_blank" className="text-green-400 font-semibold hover:text-green-300">WhatsApp</a></div>
               </div>
             </div>
           </div>
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/30">
-            <div>© 2026 Maruthi Furnitures & Mattresses. All Rights Reserved.</div>
-            <a href="#" className="hover:text-gold-400">Back to Top ↑</a>
+            <div>(c) 2026 Maruthi Furnitures & Mattresses. All Rights Reserved.</div>
+            <a href="#" className="hover:text-gold-400">Back to Top</a>
           </div>
         </div>
       </footer>
 
-      {/* ====== FLOATING WHATSAPP ====== */}
+      {/* FLOATING WHATSAPP */}
       <motion.a
         href={WA('Hello, I have an inquiry.')}
         target="_blank"
@@ -618,7 +654,7 @@ export default function MarketingHome() {
           transition={{ duration: 2, repeat: Infinity }}
           className="bg-green-600 hover:bg-green-500 text-white rounded-full p-4 shadow-2xl flex items-center gap-2"
         >
-          <span className="text-2xl">💬</span>
+          <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm5.3 14.1c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.3-.1.4.2.4.7 1.2 1.4 1.8 1 .9 1.8 1.1 2 1.2.2.1.3.1.4-.1l.5-.6c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/></svg>
           <span className="hidden sm:inline font-semibold text-sm pr-2">WhatsApp Us</span>
         </motion.div>
       </motion.a>
