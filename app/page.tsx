@@ -109,6 +109,17 @@ const CATEGORIES = [
   { no: "04", name: "Air Coolers", img: IMG + "/coolers.jpg", copy: "Copper motors built for Telangana summers.", msg: "Please share your air cooler range and prices." },
 ]
 
+const GALLERY = [
+  { src: IMG + "/teak-cot.jpg", alt: "Seasoned teak cot" },
+  { src: IMG + "/eurotop-mattress.jpg", alt: "Eurotop mattress detail" },
+  { src: IMG + "/steel-almirah.jpg", alt: "Steel almirah interior" },
+  { src: IMG + "/teak-vanity.jpg", alt: "Vanity mirror detail" },
+  { src: IMG + "/tower-cooler.jpg", alt: "Tower cooler detail" },
+  { src: IMG + "/modular-lounge.jpg", alt: "Lounge seating detail" },
+  { src: IMG + "/mattresses.jpg", alt: "Mattress wall" },
+  { src: IMG + "/showroom-branded.jpg", alt: "Showroom floor" },
+]
+
 const MARQUEE = ["Orthopedic Mattresses", "Steel Almirahs", "Dressing Tables", "Air Coolers", "Sofa Cushions", "Custom Sizing"]
 
 /* ---------- sections ---------- */
@@ -127,11 +138,11 @@ function Nav() {
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
         <a href="#top" className="flex items-center gap-3">
           <img src={IMG + "/maruthi-logo.png"} alt="Maruthi Furnitures" className="h-9 w-auto" />
-          <span className="hidden sm:block font-serif text-xl leading-none">Maruthi<span className="text-bronze">.</span></span>
+          <span className="hidden sm:block font-serif text-xl leading-none">Maruthi</span>
         </a>
         <nav className="hidden lg:flex items-center gap-10 text-[13px] tracking-[0.18em] uppercase text-ink/70">
           <a className="hover:text-ink transition-colors" href="#collection">Collection</a>
-          <a className="hover:text-ink transition-colors" href="#story">Story</a>
+          <a className="hover:text-ink transition-colors" href="#gallery">Gallery</a>
           <a className="hover:text-ink transition-colors" href="#visit">Showroom</a>
           <a className="hover:text-ink transition-colors" href="#contact">Contact</a>
         </nav>
@@ -158,7 +169,7 @@ function Nav() {
             className="lg:hidden overflow-hidden bg-cream border-b hairline"
           >
             <div className="px-6 py-6 space-y-4">
-              {[ ["Collection", "#collection"], ["Story", "#story"], ["Showroom", "#visit"], ["Contact", "#contact"] ].map(([l, h]) => (
+              {[["Collection", "#collection"], ["Gallery", "#gallery"], ["Showroom", "#visit"], ["Contact", "#contact"]].map(([l, h]) => (
                 <a key={l} href={h} onClick={() => setOpen(false)} className="block font-serif text-2xl text-ink/80">{l}</a>
               ))}
               <a href={wa("Hello Maruthi Furnitures, please share your catalog.")} target="_blank" className="inline-block bg-ink text-cream text-sm px-5 py-2.5 rounded-full">WhatsApp Catalog</a>
@@ -194,7 +205,7 @@ function Hero() {
           <h1 className="font-serif font-medium text-[15vw] sm:text-7xl lg:text-[5.2rem] xl:text-[6rem] leading-[0.98] tracking-tight text-balance">
             <Line>Comfort,</Line>
             <Line delay={0.12}><em className="text-bronze font-normal">crafted</em> for</Line>
-            <Line delay={0.24}>generations.</Line>
+            <Line delay={0.24}>generations</Line>
           </h1>
 
           <Fade delay={0.35} className="mt-8 max-w-md">
@@ -235,7 +246,7 @@ function Hero() {
         </motion.div>
 
         <div className="lg:col-span-6 order-1 lg:order-2 relative">
-          <RevealImg delay={0.15} className="aspect-[4/5] sm:aspect-[5/6] lg:aspect-[4/5] rounded-b-[2px]">
+          <RevealImg delay={0.15} className="aspect-[4/5] sm:aspect-[5/6] lg:aspect-[4/5]">
             <Parallax src={IMG + "/hero-suite.jpg"} alt="Maruthi living suite" className="w-full h-full" strength={40} />
           </RevealImg>
           <motion.div
@@ -285,7 +296,6 @@ function Collection() {
   return (
     <section id="collection" className="py-24 sm:py-32">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8">
-        {/* heading */}
         <div className="grid lg:grid-cols-12 gap-6 items-end mb-16 sm:mb-24">
           <Fade className="lg:col-span-7">
             <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-4">The Collection</div>
@@ -406,6 +416,46 @@ function CategoryGrid() {
             </Fade>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- photo gallery marquee ---------- */
+
+function Gallery() {
+  const row = [...GALLERY, ...GALLERY]
+  return (
+    <section id="gallery" className="py-24 sm:py-32 border-t hairline">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 sm:mb-16">
+        <Fade>
+          <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-4">The Gallery</div>
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.02]">Inside the atelier</h2>
+        </Fade>
+        <Fade delay={0.1}>
+          <p className="text-sm sm:text-[15px] text-ink/55 max-w-sm leading-relaxed">
+            Grain, gauge and foam density — photographed on the showroom floor,
+            exactly as you will find them.
+          </p>
+        </Fade>
+      </div>
+      <div className="overflow-hidden">
+        <motion.div
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ duration: 45, repeat: Infinity, ease: "linear" }}
+          className="flex gap-4 sm:gap-6 w-max will-change-transform"
+        >
+          {row.map((g, i) => (
+            <div key={i} className="w-[240px] sm:w-[320px] shrink-0 overflow-hidden">
+              <img
+                src={g.src}
+                alt={g.alt}
+                className="w-full aspect-[4/5] object-cover hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+              />
+            </div>
+          ))}
+        </motion.div>
       </div>
     </section>
   )
@@ -549,7 +599,7 @@ function Footer() {
     <footer className="bg-cream border-t hairline">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-16 pb-8">
         <div className="font-serif text-[16vw] sm:text-8xl lg:text-[9rem] leading-none tracking-tight text-ink/90 select-none">
-          Maruthi<span className="text-bronze">.</span>
+          Maruthi
         </div>
         <div className="mt-10 grid sm:grid-cols-3 gap-8 text-sm">
           <div>
@@ -568,9 +618,9 @@ function Footer() {
             <div className="text-[11px] tracking-widest2 uppercase text-ink/40 mb-3">Explore</div>
             <ul className="space-y-1.5 text-ink/60">
               <li><a className="hover:text-ink" href="#collection">Collection</a></li>
-              <li><a className="hover:text-ink" href="#story">Story</a></li>
+              <li><a className="hover:text-ink" href="#gallery">Gallery</a></li>
               <li><a className="hover:text-ink" href="#visit">Showroom</a></li>
-              <li><a className="hover:text-ink" href={wa("Hello") } target="_blank">WhatsApp</a></li>
+              <li><a className="hover:text-ink" href={wa("Hello")} target="_blank">WhatsApp</a></li>
             </ul>
           </div>
         </div>
@@ -594,6 +644,7 @@ export default function MarketingHome() {
         <Marquee />
         <Collection />
         <CategoryGrid />
+        <Gallery />
         <Story />
         <Visit />
         <CTA />
