@@ -2,7 +2,6 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion'
-import Link from 'next/link'
 import ParticleCanvas from '@/components/ParticleCanvas'
 import TiltCard from '@/components/TiltCard'
 
@@ -76,7 +75,6 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        let start = 0
         const duration = 1500
         const startTime = performance.now()
         const step = (now: number) => {
@@ -111,7 +109,6 @@ export default function MarketingHome() {
   const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0])
   const heroScale = useTransform(scrollYProgress, [0, 0.25], [1, 0.92])
 
-  // Smooth spring for hero parallax
   const smoothMouseX = useSpring(mousePos.x, { stiffness: 50, damping: 20 })
   const smoothMouseY = useSpring(mousePos.y, { stiffness: 50, damping: 20 })
 
@@ -156,7 +153,6 @@ export default function MarketingHome() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-16">
-            {/* Logo */}
             <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-3 cursor-pointer">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-white font-bold text-lg shadow-glow-gold">M</div>
               <div className="hidden sm:block">
@@ -165,7 +161,6 @@ export default function MarketingHome() {
               </div>
             </motion.div>
 
-            {/* Desktop Nav */}
             <div className="hidden lg:flex items-center gap-7">
               {[
                 { label: 'Products', href: '#products' },
@@ -182,7 +177,6 @@ export default function MarketingHome() {
               ))}
             </div>
 
-            {/* CTA */}
             <div className="flex items-center gap-3">
               <motion.a
                 href={WA('Hello Maruthi Furnitures, I have an inquiry.')}
@@ -202,7 +196,7 @@ export default function MarketingHome() {
         <AnimatePresence>
           {menuOpen && (
             <motion.div
-n              initial={{ height: 0, opacity: 0 }}
+              initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               className="lg:hidden glass-dark border-t border-white/10 overflow-hidden"
@@ -261,7 +255,6 @@ n              initial={{ height: 0, opacity: 0 }}
 
               {/* Hero Content (front layer) */}
               <div className="text-center py-20" style={{ transform: 'translateZ(80px)', transformStyle: 'preserve-3d' }}>
-                {/* Badge */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -272,7 +265,6 @@ n              initial={{ height: 0, opacity: 0 }}
                   <span className="text-xs font-semibold tracking-wide text-white/80">SERVING SIDDIPET SINCE 2010</span>
                 </motion.div>
 
-                {/* Title */}
                 <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -287,7 +279,6 @@ n              initial={{ height: 0, opacity: 0 }}
                   <span className="text-white/80 text-3xl sm:text-5xl lg:text-6xl">Built to Last</span>
                 </motion.h1>
 
-                {/* Subtitle */}
                 <motion.p
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -298,7 +289,6 @@ n              initial={{ height: 0, opacity: 0 }}
                   Wholesale & retail. Custom sizing available.
                 </motion.p>
 
-                {/* CTAs */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -338,20 +328,20 @@ n              initial={{ height: 0, opacity: 0 }}
               className="flex flex-col items-center gap-2"
             >
               <span className="text-[10px] text-white/40 tracking-widest uppercase">Scroll</span>
-              <svg className="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
+              <svg className="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin=\"round\" strokeWidth={2} d=\"M19 14l-7 7m0 0l-7-7m7 7V3\" /></svg>
             </motion.div>
           </motion.div>
         </motion.div>
       </section>
 
       {/* ====== STATS ====== */}
-      <section className="relative z-10 py-20">
+      <section className=\"relative z-10 py-20\">
         <motion.div
           variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
+          initial=\"hidden\"
+          whileInView=\"visible\"
           viewport={{ once: true }}
-          className="max-w-5xl mx-auto px-4 grid grid-cols-3 gap-4 sm:gap-8"
+          className=\"max-w-5xl mx-auto px-4 grid grid-cols-3 gap-4 sm:gap-8\"
         >
           {[
             { value: 15, suffix: '+', label: 'Years Experience' },
@@ -369,7 +359,6 @@ n              initial={{ height: 0, opacity: 0 }}
       {/* ====== PRODUCTS ====== */}
       <section id="products" className="relative z-10 py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          {/* Header */}
           <motion.div
             variants={staggerContainer}
             initial="hidden"
@@ -382,7 +371,6 @@ n              initial={{ height: 0, opacity: 0 }}
             <motion.p variants={fadeUp} className="text-white/50 mt-3 max-w-xl mx-auto">Premium furniture & mattresses. Wholesale & retail with custom sizing.</motion.p>
           </motion.div>
 
-          {/* Category Filter */}
           <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
             {CATEGORIES.map(cat => (
               <motion.button
@@ -399,7 +387,6 @@ n              initial={{ height: 0, opacity: 0 }}
             ))}
           </div>
 
-          {/* Product Grid */}
           <motion.div
             variants={staggerContainer}
             initial="hidden"
@@ -410,18 +397,11 @@ n              initial={{ height: 0, opacity: 0 }}
             {filteredProducts.map((product, i) => (
               <motion.div key={product.name + i} variants={fadeUp}>
                 <TiltCard className="glass-card p-6 h-full hover:border-gold-500/30 transition-colors">
-                  {/* Icon */}
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-800/10 flex items-center justify-center text-3xl mb-4">{product.icon}</div>
-
-                  {/* Tag */}
                   <span className="inline-block bg-gold-500/20 text-gold-300 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full mb-3">{product.tag}</span>
-
-                  {/* Name & Desc */}
                   <h3 className="font-bold text-base text-white leading-snug">{product.name}</h3>
                   <p className="text-sm text-white/50 mt-2">{product.desc}</p>
                   <div className="text-xs text-white/40 mt-2">📐 {product.sizes}</div>
-
-                  {/* Action */}
                   <a
                     href={WA(`Hello, I'm interested in: ${product.name}. Please share details.`)}
                     target="_blank"
@@ -434,7 +414,6 @@ n              initial={{ height: 0, opacity: 0 }}
             ))}
           </motion.div>
 
-          {/* Wholesale Banner */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -489,7 +468,6 @@ n              initial={{ height: 0, opacity: 0 }}
       <section id="visit" className="relative z-10 py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid lg:grid-cols-2 gap-8 items-center">
-            {/* Info */}
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -537,7 +515,6 @@ n              initial={{ height: 0, opacity: 0 }}
               </div>
             </motion.div>
 
-            {/* Map */}
             <motion.div
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -563,7 +540,6 @@ n              initial={{ height: 0, opacity: 0 }}
             viewport={{ once: true }}
             className="relative glass-card p-10 sm:p-14 text-center overflow-hidden"
           >
-            {/* Animated gradient bg */}
             <div className="absolute inset-0 bg-gradient-to-br from-gold-600/20 via-transparent to-gold-800/20 animate-gradient-shift" style={{ backgroundSize: '200% 200%' }} />
             <div className="relative">
               <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'Syne, sans-serif' }}>Ready to Find Your Perfect Furniture?</h2>
