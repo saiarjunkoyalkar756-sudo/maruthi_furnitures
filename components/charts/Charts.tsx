@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 
 /* ============================================================
-   Pixel-perfect SVG charts — measured width, no stroke distortion
+   Fintech-grade SVG charts — multi-series, measured width,
+   animated draw-in, no stroke distortion
    ============================================================ */
 
 function useWidth<T extends HTMLElement>() {
@@ -49,7 +50,7 @@ function smoothPath(pts: [number, number][]) {
 
 /* ---------- Sparkline ---------- */
 export function Sparkline({
-  data, color = '#10b981', width = 92, height = 32,
+  data, color = '#4f46e5', width = 92, height = 32,
 }: { data: number[]; color?: string; width?: number; height?: number }) {
   const max = Math.max(...data)
   const min = Math.min(...data)
@@ -69,82 +70,84 @@ export function Sparkline({
   )
 }
 
-/* ---------- Area chart ---------- */
+/* ---------- Multi-series Area Chart (Income vs Expenses) ---------- */
 export function AreaChart({
-  data, color = '#10b981', height = 250, labels, valueSuffix = 'k',
-}: { data: number[]; color?: string; height?: number; labels?: string[]; valueSuffix?: string }) {
+  series, height = 280, labels,
+}: {
+  series: { data: number[]; color: string; label?: string }[]
+  height?: number; labels?: string[]
+}) {
   const { ref, w } = useWidth<HTMLDivElement>()
-  const max = Math.max(...data)
-  const min = Math.min(...data)
-  const padL = 38
-  const padR = 14
-  const padT = 14
-  const padB = 8
+  const all = series.flatMap(s => s.data)
+  const max = Math.max(...all)
+  const min = Math.min(...all)
+  const padL = 40
+  const padR = 16
+  const padT = 16
+  const padB = 10
   const iw = Math.max(w - padL - padR, 20)
   const ih = height - padT - padB
-  const pts: [number, number][] = data.map((v, i) => [
-    padL + (i / (data.length - 1)) * iw,
-    padT + ih - ((v - min) / (max - min || 1)) * ih,
-  ])
-  const line = smoothPath(pts)
-  const area = `${line} L ${padL + iw},${height} L ${padL},${height} Z`
-  const last = pts[pts.length - 1]
+
+  const gridY = [0, 1, 2, 3].map(i => ({
+    y: padT + (i / 3) * ih,
+    val: max - (i / 3) * (max - min),
+  }))
 
   return (
     <div ref={ref} style={{ height }} className="w-full min-w-0">
       {w > 0 && (
         <svg width={w} height={height} viewBox={`0 0 ${w} ${height}`}>
           <defs>
-            <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity="0.22" />
-              <stop offset="100%" stopColor={color} stopOpacity="0" />
-            </linearGradient>
+            {series.map((s, i) => (
+              <linearGradient key={i} id={`ag${i}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={s.color} stopOpacity="0.20" />
+                <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+              </linearGradient>
+            ))}
           </defs>
 
-          {/* grid + y labels */}
-          {[0, 1, 2, 3].map(i => {
-            const y = padT + (i / 3) * ih
-            const val = max - (i / 3) * (max - min)
+          {gridY.map((g, i) => (
+            <g key={i}>
+              <line x1={padL} x2={padL + iw} y1={g.y} y2={g.y} stroke="#EEF0F4" strokeWidth="1" />
+              <text x={padL - 8} y={g.y + 3} textAnchor="end" fontSize="10" fill="#98A2B3">{fmt(g.val)}</text>
+            </g>
+          ))}
+
+          {series.map((s, i) => {
+            const pts: [number, number][] = s.data.map((v, j) => [
+              padL + (j / (s.data.length - 1)) * iw,
+              padT + ih - ((v - min) / (max - min || 1)) * ih,
+            ])
+            const line = smoothPath(pts)
+            const area = `${line} L ${padL + iw},${height} L ${padL},${height} Z`
+            const last = pts[pts.length - 1]
             return (
               <g key={i}>
-                <line x1={padL} x2={padL + iw} y1={y} y2={y} stroke="#EEF2F6" strokeWidth="1" />
-                <text x={padL - 8} y={y + 3} textAnchor="end" fontSize="10" fill="#94a3b8">{fmt(val)}{valueSuffix}</text>
+                <motion.path
+                  d={area}
+                  fill={`url(#ag${i})`}
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: 0.4 + i * 0.15 }}
+                />
+                <motion.path
+                  d={line}
+                  fill="none" stroke={s.color} strokeWidth="2.5" strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.4, ease: 'easeInOut', delay: i * 0.15 }}
+                />
+                <motion.circle
+                  cx={last[0]} cy={last[1]} r="4.5" fill={s.color} stroke="#fff" strokeWidth="2.5"
+                  initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }}
+                  transition={{ delay: 1.4 + i * 0.15, type: 'spring' }}
+                  style={{ transformOrigin: `${last[0]}px ${last[1]}px` }}
+                />
               </g>
             )
           })}
-
-          <motion.path
-            d={area}
-            fill="url(#areaFill)"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-          />
-          <motion.path
-            d={line}
-            fill="none"
-            stroke={color}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            whileInView={{ pathLength: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.4, ease: 'easeInOut' }}
-          />
-
-          {/* live dot */}
-          <motion.circle
-            cx={last[0]} cy={last[1]} r="4.5" fill={color} stroke="#fff" strokeWidth="2.5"
-            initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }}
-            transition={{ delay: 1.4, type: 'spring' }}
-            style={{ transformOrigin: `${last[0]}px ${last[1]}px` }}
-          />
-          <motion.circle
-            cx={last[0]} cy={last[1]} r="5" fill={color} opacity="0.35"
-            animate={{ r: [5, 13], opacity: [0.35, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, delay: 1.6 }}
-          />
         </svg>
       )}
       {labels && (
@@ -160,7 +163,7 @@ export function AreaChart({
 
 /* ---------- Donut ---------- */
 export function DonutChart({
-  segments, size = 180, thickness = 22, centerLabel, centerValue,
+  segments, size = 190, thickness = 24, centerLabel, centerValue,
 }: {
   segments: { label: string; value: number; color: string }[]
   size?: number; thickness?: number; centerLabel?: string; centerValue?: string
@@ -200,30 +203,39 @@ export function DonutChart({
   )
 }
 
-/* ---------- Bars ---------- */
-export function BarChart({
-  data, maxPx = 120, activeIndex,
-}: { data: { label: string; value: number }[]; maxPx?: number; activeIndex?: number }) {
-  const max = Math.max(...data.map(d => d.value))
+/* ---------- Grouped bars (Money Flow: income vs expense) ---------- */
+export function GroupedBarChart({
+  labels, series, height = 130,
+}: {
+  labels: string[]
+  series: { color: string; values: number[] }[]
+  height?: number
+}) {
+  const all = series.flatMap(s => s.values)
+  const max = Math.max(...all)
   return (
-    <div className="flex items-end gap-2 sm:gap-3 pt-2">
-      {data.map((d, i) => {
-        const h = Math.max(8, (d.value / max) * maxPx)
-        const active = activeIndex === undefined ? i === data.length - 2 : i === activeIndex
-        return (
-          <div key={d.label} className="flex-1 flex flex-col items-center gap-2 min-w-0">
-            <div className="text-[10px] font-semibold text-slate-500">{d.value}</div>
-            <motion.div
-              className={`w-full max-w-[36px] rounded-t-lg rounded-b-sm ${active ? 'bg-emerald-500' : 'bg-emerald-200/70 hover:bg-emerald-300 transition-colors'}`}
-              initial={{ height: 0 }}
-              whileInView={{ height: h }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-            />
-            <span className={`text-[10px] font-medium ${active ? 'text-emerald-600' : 'text-slate-400'}`}>{d.label}</span>
+    <div className="flex items-end gap-2 sm:gap-4 pt-3">
+      {labels.map((label, li) => (
+        <div key={label} className="flex-1 flex flex-col items-center gap-2 min-w-0">
+          <div className="flex items-end gap-[3px] w-full justify-center" style={{ height }}>
+            {series.map((s, si) => {
+              const h = Math.max(6, (s.values[li] / max) * height)
+              return (
+                <motion.div
+                  key={si}
+                  className="w-[10px] sm:w-[14px] rounded-md"
+                  style={{ backgroundColor: s.color }}
+                  initial={{ height: 0 }}
+                  whileInView={{ height: h }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.7, delay: li * 0.05 + si * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                />
+              )
+            })}
           </div>
-        )
-      })}
+          <span className="text-[10px] font-medium text-slate-400">{label}</span>
+        </div>
+      ))}
     </div>
   )
 }
