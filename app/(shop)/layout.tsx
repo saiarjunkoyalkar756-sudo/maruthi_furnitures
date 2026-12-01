@@ -6,12 +6,12 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
-      <div className="flex min-h-screen bg-[#f6f8f7] text-slate-900 font-sans antialiased">
+      <div className="flex min-h-screen bg-slate-100 text-slate-900 font-sans antialiased">
         <PinLockModal />
         <Sidebar />
-        <div className="flex-1 ml-64 flex flex-col min-h-screen">
+        <div className="flex-1 flex flex-col min-h-screen">
           <TopBar />
-          <main className="flex-1 p-6 max-w-7xl w-full mx-auto">
+          <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
             {children}
           </main>
         </div>
