@@ -5,14 +5,22 @@ import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 
 /* ============================================================
    MARUTHI FURNITURES — Editorial Landing Page
-   Warm cream, serif typography, real showroom photography,
-   parallax and reveal animations (Framer Motion)
+   Every photo falls back to the GitHub CDN if missing locally
    ============================================================ */
 
 const PHONE = "919908267125"
 const wa = (m: string) => "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(m)
-const IMG = "/site/images"
+const LOCAL = "/site/images"
+const RAW = "https://raw.githubusercontent.com/saiarjunkoyalkar756-sudo/maruthi_furnitures/main/public/site/images"
 const EASE = [0.22, 1, 0.36, 1] as const
+
+/* image with CDN fallback — guarantees photos always render */
+function fallback(name: string) {
+  return (e: React.SyntheticEvent<HTMLImageElement>) => {
+    e.currentTarget.onerror = null
+    e.currentTarget.src = RAW + "/" + name
+  }
+}
 
 /* ---------- primitives ---------- */
 
@@ -60,20 +68,33 @@ function RevealImg({ children, className = "", delay = 0 }: { children: React.Re
 }
 
 function Parallax({
-  src, alt, className = "", strength = 50,
-}: { src: string; alt: string; className?: string; strength?: number }) {
+  name, alt, className = "", strength = 50,
+}: { name: string; alt: string; className?: string; strength?: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
   const y = useTransform(scrollYProgress, [0, 1], [strength, -strength])
   return (
     <div ref={ref} className={"relative " + className}>
       <motion.img
-        src={src}
+        src={LOCAL + "/" + name}
         alt={alt}
+        onError={fallback(name)}
         style={{ y, scale: 1.18 }}
         className="w-full h-full object-cover will-change-transform"
       />
     </div>
+  )
+}
+
+function Photo({ name, alt, className = "" }: { name: string; alt: string; className?: string }) {
+  return (
+    <img
+      src={LOCAL + "/" + name}
+      alt={alt}
+      onError={fallback(name)}
+      loading="lazy"
+      className={"object-cover " + className}
+    />
   )
 }
 
@@ -103,21 +124,21 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 /* ---------- data ---------- */
 
 const CATEGORIES = [
-  { no: "01", name: "Mattresses", img: IMG + "/mattresses.jpg", copy: "Orthopedic, rebonded and HD foam.", msg: "Please share your mattress range and prices." },
-  { no: "02", name: "Steel Almirahs", img: IMG + "/almirahs.jpg", copy: "18-gauge, powder-coated, mirror options.", msg: "Please share your steel almirah range and prices." },
-  { no: "03", name: "Dressing Tables", img: IMG + "/dressing.jpg", copy: "Polished steel vanities with mirrors.", msg: "Please share your dressing table range and prices." },
-  { no: "04", name: "Air Coolers", img: IMG + "/coolers.jpg", copy: "Copper motors built for Telangana summers.", msg: "Please share your air cooler range and prices." },
+  { no: "01", name: "Mattresses", img: "mattresses.jpg", copy: "Orthopedic, rebonded and HD foam.", msg: "Please share your mattress range and prices." },
+  { no: "02", name: "Steel Almirahs", img: "almirahs.jpg", copy: "18-gauge, powder-coated, mirror options.", msg: "Please share your steel almirah range and prices." },
+  { no: "03", name: "Dressing Tables", img: "dressing.jpg", copy: "Polished steel vanities with mirrors.", msg: "Please share your dressing table range and prices." },
+  { no: "04", name: "Air Coolers", img: "coolers.jpg", copy: "Copper motors built for Telangana summers.", msg: "Please share your air cooler range and prices." },
 ]
 
 const GALLERY = [
-  { src: IMG + "/teak-cot.jpg", alt: "Seasoned teak cot" },
-  { src: IMG + "/eurotop-mattress.jpg", alt: "Eurotop mattress detail" },
-  { src: IMG + "/steel-almirah.jpg", alt: "Steel almirah interior" },
-  { src: IMG + "/teak-vanity.jpg", alt: "Vanity mirror detail" },
-  { src: IMG + "/tower-cooler.jpg", alt: "Tower cooler detail" },
-  { src: IMG + "/modular-lounge.jpg", alt: "Lounge seating detail" },
-  { src: IMG + "/mattresses.jpg", alt: "Mattress wall" },
-  { src: IMG + "/showroom-branded.jpg", alt: "Showroom floor" },
+  { name: "teak-cot.jpg", alt: "Seasoned teak cot" },
+  { name: "eurotop-mattress.jpg", alt: "Eurotop mattress detail" },
+  { name: "steel-almirah.jpg", alt: "Steel almirah interior" },
+  { name: "teak-vanity.jpg", alt: "Vanity mirror detail" },
+  { name: "tower-cooler.jpg", alt: "Tower cooler detail" },
+  { name: "modular-lounge.jpg", alt: "Lounge seating detail" },
+  { name: "mattresses.jpg", alt: "Mattress wall" },
+  { name: "showroom-branded.jpg", alt: "Showroom floor" },
 ]
 
 const MARQUEE = ["Orthopedic Mattresses", "Steel Almirahs", "Dressing Tables", "Air Coolers", "Sofa Cushions", "Custom Sizing"]
@@ -137,7 +158,7 @@ function Nav() {
     <header className={"fixed top-0 inset-x-0 z-50 transition-all duration-300 " + (scrolled ? "bg-cream/90 backdrop-blur-md border-b hairline" : "") }>
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
         <a href="#top" className="flex items-center gap-3">
-          <img src={IMG + "/maruthi-logo.png"} alt="Maruthi Furnitures" className="h-9 w-auto" />
+          <img src={LOCAL + "/maruthi-logo.png"} onError={fallback("maruthi-logo.png")} alt="Maruthi Furnitures" className="h-9 w-auto" />
           <span className="hidden sm:block font-serif text-xl leading-none">Maruthi</span>
         </a>
         <nav className="hidden lg:flex items-center gap-10 text-[13px] tracking-[0.18em] uppercase text-ink/70">
@@ -247,16 +268,19 @@ function Hero() {
 
         <div className="lg:col-span-6 order-1 lg:order-2 relative">
           <RevealImg delay={0.15} className="aspect-[4/5] sm:aspect-[5/6] lg:aspect-[4/5]">
-            <Parallax src={IMG + "/hero-suite.jpg"} alt="Maruthi living suite" className="w-full h-full" strength={40} />
+            <Parallax name="hero-suite.jpg" alt="Maruthi living suite" className="w-full h-full" strength={40} />
           </RevealImg>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.8, ease: EASE }}
-            className="absolute -bottom-6 left-4 sm:left-8 bg-cream border hairline px-5 py-4 shadow-card"
+            className="absolute -bottom-6 left-4 sm:left-8 bg-cream border hairline pl-3 pr-5 py-3 shadow-card flex items-center gap-3"
           >
-            <div className="text-[10px] tracking-widest2 uppercase text-bronze mb-1">Orthopedic Certified</div>
-            <div className="font-serif text-lg leading-tight">Doctor-approved sleep systems</div>
+            <Photo name="eurotop-mattress.jpg" alt="Mattress detail" className="w-12 h-12 rounded-lg" />
+            <div>
+              <div className="text-[10px] tracking-widest2 uppercase text-bronze mb-0.5">Orthopedic Certified</div>
+              <div className="font-serif text-base leading-tight">Doctor-approved sleep systems</div>
+            </div>
           </motion.div>
           <motion.div
             initial={{ opacity: 0 }}
@@ -311,10 +335,10 @@ function Collection() {
           </Fade>
         </div>
 
-        {/* row 1 — sleep */}
+        {/* 01 — sleep */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-24 sm:mb-32">
           <RevealImg className="lg:col-span-7 aspect-[4/3] sm:aspect-[16/11]">
-            <Parallax src={IMG + "/eurotop-mattress.jpg"} alt="Orthopedic eurotop mattress" className="w-full h-full" />
+            <Parallax name="eurotop-mattress.jpg" alt="Orthopedic eurotop mattress" className="w-full h-full" />
           </RevealImg>
           <Fade className="lg:col-span-4 lg:col-start-9">
             <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-3">01 — Sleep Systems</div>
@@ -330,7 +354,7 @@ function Collection() {
           </Fade>
         </div>
 
-        {/* row 2 — storage (flipped) */}
+        {/* 02 — storage */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-24 sm:mb-32">
           <Fade className="lg:col-span-4 lg:order-1 order-2">
             <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-3">02 — Storage</div>
@@ -345,15 +369,15 @@ function Collection() {
             </a>
           </Fade>
           <RevealImg className="lg:col-span-7 lg:col-start-6 lg:order-2 order-1 aspect-[4/3] sm:aspect-[16/11]">
-            <Parallax src={IMG + "/steel-almirah.jpg"} alt="Steel almirah wardrobe" className="w-full h-full" />
+            <Parallax name="steel-almirah.jpg" alt="Steel almirah wardrobe" className="w-full h-full" />
           </RevealImg>
         </div>
 
-        {/* row 3 — dressing + climate pair */}
+        {/* 03 + 04 pair */}
         <div className="grid sm:grid-cols-2 gap-8 lg:gap-12 mb-24 sm:mb-32">
           <div>
             <RevealImg className="aspect-[4/5]">
-              <Parallax src={IMG + "/teak-vanity.jpg"} alt="Dressing table vanity" className="w-full h-full" strength={40} />
+              <Parallax name="teak-vanity.jpg" alt="Dressing table vanity" className="w-full h-full" strength={40} />
             </RevealImg>
             <Fade className="mt-5 flex items-baseline justify-between gap-4">
               <div>
@@ -365,7 +389,7 @@ function Collection() {
           </div>
           <div className="sm:mt-16">
             <RevealImg delay={0.1} className="aspect-[4/5]">
-              <Parallax src={IMG + "/tower-cooler.jpg"} alt="Tower air cooler" className="w-full h-full" strength={40} />
+              <Parallax name="tower-cooler.jpg" alt="Tower air cooler" className="w-full h-full" strength={40} />
             </RevealImg>
             <Fade delay={0.1} className="mt-5 flex items-baseline justify-between gap-4">
               <div>
@@ -377,9 +401,9 @@ function Collection() {
           </div>
         </div>
 
-        {/* row 4 — living banner */}
+        {/* 05 — living banner */}
         <RevealImg className="relative aspect-[16/9] sm:aspect-[21/9]">
-          <Parallax src={IMG + "/modular-lounge.jpg"} alt="Modular lounge seating" className="w-full h-full" strength={60} />
+          <Parallax name="modular-lounge.jpg" alt="Modular lounge seating" className="w-full h-full" strength={60} />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-ink/10 to-transparent" />
           <Fade className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 text-cream">
             <div className="text-[11px] tracking-widest2 uppercase text-bronze-light mb-2">05 — Living</div>
@@ -401,10 +425,10 @@ function CategoryGrid() {
             <Fade key={c.no} delay={i * 0.08}>
               <a href={wa(c.msg)} target="_blank" className="group block">
                 <div className="overflow-hidden aspect-[3/4] mb-4">
-                  <img
-                    src={c.img}
+                  <Photo
+                    name={c.img}
                     alt={c.name}
-                    className="w-full h-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                    className="w-full h-full transition-transform duration-[1.2s] ease-out group-hover:scale-105"
                   />
                 </div>
                 <div className="flex items-baseline justify-between">
@@ -420,8 +444,6 @@ function CategoryGrid() {
     </section>
   )
 }
-
-/* ---------- photo gallery marquee ---------- */
 
 function Gallery() {
   const row = [...GALLERY, ...GALLERY]
@@ -447,11 +469,10 @@ function Gallery() {
         >
           {row.map((g, i) => (
             <div key={i} className="w-[240px] sm:w-[320px] shrink-0 overflow-hidden">
-              <img
-                src={g.src}
+              <Photo
+                name={g.name}
                 alt={g.alt}
-                className="w-full aspect-[4/5] object-cover hover:scale-105 transition-transform duration-700"
-                loading="lazy"
+                className="w-full aspect-[4/5] hover:scale-105 transition-transform duration-700"
               />
             </div>
           ))}
@@ -470,7 +491,8 @@ function Story() {
     <section id="story" ref={ref} className="relative">
       <div className="relative h-[70vh] sm:h-[85vh] overflow-hidden">
         <motion.img
-          src={IMG + "/showroom-branded.jpg"}
+          src={LOCAL + "/showroom-branded.jpg"}
+          onError={fallback("showroom-branded.jpg")}
           alt="Maruthi showroom, Siddipet"
           style={{ y }}
           className="absolute inset-0 w-full h-[130%] object-cover will-change-transform"
@@ -516,7 +538,7 @@ function Visit() {
     <section id="visit" className="py-24 sm:py-32">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
         <RevealImg className="lg:col-span-6 aspect-[4/3]">
-          <Parallax src={IMG + "/showroom.jpg"} alt="Inside the Maruthi showroom" className="w-full h-full" strength={40} />
+          <Parallax name="showroom.jpg" alt="Inside the Maruthi showroom" className="w-full h-full" strength={40} />
         </RevealImg>
         <div className="lg:col-span-5 lg:col-start-8">
           <Fade>
