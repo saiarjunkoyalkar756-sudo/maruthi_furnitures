@@ -194,7 +194,7 @@ export default function BillingPage() {
                           </Link>
                           {bill.customerPhone && (
                             <a
-n                              href={`https://wa.me/91${bill.customerPhone}?text=${encodeURIComponent(`Hello ${bill.customerName}, your bill ${bill.billNumber} for ₹${bill.total} is ${bill.status}.`)}`}
+                              href={`https://wa.me/91${bill.customerPhone}?text=${encodeURIComponent(`Hello ${bill.customerName}, your bill ${bill.billNumber} for ₹${bill.total} is ${bill.status}.`)}`}
                               target="_blank"
                               className="p-1.5 rounded-lg hover:bg-green-50 text-slate-500 hover:text-green-600 transition-colors"
                               title="Send on WhatsApp"
