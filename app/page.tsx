@@ -1,663 +1,604 @@
 'use client'
 
-import { useRef, useState, useEffect } from 'react'
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion'
-import ParticleCanvas from '@/components/ParticleCanvas'
-import TiltCard from '@/components/TiltCard'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 
 /* ============================================================
-   MARUTHI FURNITURES — 3D Animated Landing Page
-   Framer Motion + Canvas Particles + Glassmorphism + 3D Tilt
+   MARUTHI FURNITURES — Editorial Landing Page
+   Warm cream, serif typography, real showroom photography,
+   parallax and reveal animations (Framer Motion)
    ============================================================ */
 
-const PHONE = '919908267125'
-const WA = (msg: string) => `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`
+const PHONE = "919908267125"
+const wa = (m: string) => "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(m)
+const IMG = "/site/images"
+const EASE = [0.22, 1, 0.36, 1] as const
 
-const CATEGORIES = [
-  { key: 'all', label: 'All' },
-  { key: 'mattress', label: 'Mattresses' },
-  { key: 'almirah', label: 'Almirahs' },
-  { key: 'dressing', label: 'Dressing' },
-  { key: 'cooling', label: 'Coolers' },
-  { key: 'sofa', label: 'Sofa' },
-]
+/* ---------- primitives ---------- */
 
-const PRODUCTS = [
-  { name: 'Rebonded Eurotop Mattress', cat: 'mattress', desc: 'Doctor-approved 7-zone spinal alignment', sizes: '72x36, 75x36, King', tag: 'Certified', icon: 'bed' },
-  { name: '32D Foam Mattress', cat: 'mattress', desc: 'Premium 32-density jacquard fabric', sizes: '72x36, 75x36, 72x48', tag: 'Best Seller', icon: 'bed' },
-  { name: '28D Comfort Mattress', cat: 'mattress', desc: 'Balanced comfort, satin or jacquard', sizes: '72x36, 75x36', tag: 'Value', icon: 'bed' },
-  { name: 'P.C 48 Steel Almirah', cat: 'almirah', desc: '18-gauge steel, multi-point lock, mirror', sizes: '48 in Height', tag: 'Heavy Duty', icon: 'cabinet' },
-  { name: 'P.C 46 Steel Almirah', cat: 'almirah', desc: 'Powder-coated, spacious shelves', sizes: '46 in Height', tag: 'Popular', icon: 'cabinet' },
-  { name: 'Family Steel Almirah', cat: 'almirah', desc: 'Lightweight, elegant finish', sizes: '38 in Height', tag: 'Family', icon: 'cabinet' },
-  { name: '2.5ft Double Door Vanity', cat: 'dressing', desc: 'Full mirror, concealed shelves, gloss finish', sizes: '2 & 2.5 Feet', tag: 'Premium', icon: 'mirror' },
-  { name: '2ft Dressing Table', cat: 'dressing', desc: 'Compact vanity, crystal mirror, storage', sizes: '2 Feet', tag: 'Compact', icon: 'mirror' },
-  { name: 'Cool Xpert Tower Cooler', cat: 'cooling', desc: 'Copper motor, honeycomb pads, powerful airflow', sizes: 'Tower & Top', tag: 'Summer', icon: 'snowflake' },
-  { name: 'Everest Air Cooler', cat: 'cooling', desc: 'Efficient cooling, large capacity', sizes: 'Standard', tag: 'Economy', icon: 'snowflake' },
-  { name: 'Sofa Cushion Set (3+1+1)', cat: 'sofa', desc: '40-density foam, imported fabric covers', sizes: '75x36, 75x48', tag: 'Custom', icon: 'sofa' },
-  { name: 'E/P Foam Mattress 4in', cat: 'mattress', desc: 'Economical, guest room use', sizes: '75x36', tag: 'Budget', icon: 'bed' },
-]
-
-const FEATURE_ICONS: Record<string, string> = {
-  bed: 'M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 18h18M3 18v2M21 18v2M7 9V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3',
-  cabinet: 'M4 4h16v16H4zM4 12h16M8 4v16M8 8h.01M8 16h.01',
-  mirror: 'M12 3a7 7 0 0 0-7 7c0 3.5 2 6.5 5 8v3h4v-3c3-1.5 5-4.5 5-8a7 7 0 0 0-7-7z',
-  snowflake: 'M12 2v20M2 12h20M5 5l14 14M19 5L5 19M9 7l3-2 3 2M9 17l3 2 3-2M7 9l-2 3 2 3M17 9l2 3-2 3',
-  sofa: 'M3 12V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4M3 12a2 2 0 0 0-2 2v4a1 1 0 0 0 1 1h1v-3h18v3h1a1 1 0 0 0 1-1v-4a2 2 0 0 0-2-2M5 18v2M19 18v2M7 8h10v4H7z',
-}
-
-function ProductIcon({ name, className }: { name: string; className?: string }) {
-  const path = FEATURE_ICONS[name] || FEATURE_ICONS.bed
+function Line({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d={path} />
-    </svg>
+    <span className={"block overflow-hidden " + className}>
+      <motion.span
+        className="block will-change-transform"
+        initial={{ y: "110%" }}
+        animate={{ y: "0%" }}
+        transition={{ duration: 0.9, ease: EASE, delay }}
+      >
+        {children}
+      </motion.span>
+    </span>
   )
 }
 
-const FEATURES = [
-  { icon: 'shield', title: '10-Year Warranty', desc: 'Anti-termite guarantee on teak & steel products' },
-  { icon: 'truck', title: 'Free Delivery', desc: 'White-glove setup across Siddipet mandals' },
-  { icon: 'card', title: 'UPI & Card', desc: 'PhonePe, GPay, Paytm, card, cash, EMI options' },
-  { icon: 'tool', title: 'Custom Sizing', desc: 'Bespoke dimensions for mattresses & sofas' },
-  { icon: 'doc', title: 'GST Invoice', desc: 'Proper billing with GST, credit available' },
-  { icon: 'shop', title: '15+ Years', desc: 'Trusted since 2010, 5000+ customers' },
-]
-
-const FEATURE_SVG: Record<string, string> = {
-  shield: 'M12 3l8 3v6c0 4.5-3 7.5-8 9-5-1.5-8-4.5-8-9V6l8-3z',
-  truck: 'M3 7h11v8H3zM14 10h4l3 3v2h-7zM7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
-  card: 'M3 6h18v12H3zM3 10h18M7 15h4',
-  tool: 'M14 7a3 3 0 1 0-4 4l-7 7 2 2 7-7a3 3 0 0 0 4-4l-2-2z',
-  doc: 'M6 2h8l4 4v16H6zM14 2v4h4M8 12h8M8 16h6M8 8h4',
-  shop: 'M4 9h16v11H4zM4 9l1-5h14l1 5M9 14h6v6H9z',
-}
-
-function FeatureIcon({ name, className }: { name: string; className?: string }) {
-  const path = FEATURE_SVG[name] || FEATURE_SVG.shield
+function Fade({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d={path} />
-    </svg>
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.9, ease: EASE, delay }}
+    >
+      {children}
+    </motion.div>
   )
 }
 
-const FLOATING_CARDS = [
-  { icon: 'bed', label: 'Mattresses', sub: 'Orthopedic', depth: 60, top: '15%', left: '8%', delay: 0 },
-  { icon: 'cabinet', label: 'Almirahs', sub: '18-Gauge Steel', depth: 40, top: '60%', left: '5%', delay: 0.5 },
-  { icon: 'mirror', label: 'Dressing', sub: 'Premium Finish', depth: 80, top: '20%', left: '82%', delay: 1 },
-  { icon: 'snowflake', label: 'Coolers', sub: 'Copper Motor', depth: 50, top: '65%', left: '85%', delay: 1.5 },
-]
-
-/* === ANIMATION VARIANTS === */
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
-}
-const fadeUp = {
-  hidden: { opacity: 0, y: 50 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
-}
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: 'backOut' } },
+function RevealImg({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  return (
+    <motion.div
+      className={"overflow-hidden " + className}
+      initial={{ clipPath: "inset(0 0 100% 0)" }}
+      whileInView={{ clipPath: "inset(0 0 0% 0)" }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 1.1, ease: EASE, delay }}
+    >
+      {children}
+    </motion.div>
+  )
 }
 
-/* === ANIMATED COUNTER === */
-function Counter({ value, suffix }: { value: number; suffix: string }) {
-  const [count, setCount] = useState(0)
+function Parallax({
+  src, alt, className = "", strength = 50,
+}: { src: string; alt: string; className?: string; strength?: number }) {
   const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        const duration = 1500
-        const startTime = performance.now()
-        const step = (now: number) => {
-          const progress = Math.min((now - startTime) / duration, 1)
-          setCount(Math.floor(progress * value))
-          if (progress < 1) requestAnimationFrame(step)
-        }
-        requestAnimationFrame(step)
-      }
-    }, { threshold: 0.5 })
-    if (ref.current) observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [value])
-
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+  const y = useTransform(scrollYProgress, [0, 1], [strength, -strength])
   return (
-    <div ref={ref} className="text-4xl sm:text-5xl font-bold gradient-text-gold">
-      {count}{suffix}
+    <div ref={ref} className={"relative " + className}>
+      <motion.img
+        src={src}
+        alt={alt}
+        style={{ y, scale: 1.18 }}
+        className="w-full h-full object-cover will-change-transform"
+      />
     </div>
   )
 }
 
-/* === MAIN PAGE === */
-export default function MarketingHome() {
-  const [activeCat, setActiveCat] = useState('all')
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
-  const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const heroRef = useRef<HTMLElement>(null)
-
-  const { scrollYProgress } = useScroll()
-  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -200])
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0])
-  const heroScale = useTransform(scrollYProgress, [0, 0.25], [1, 0.92])
-
-  const smoothMouseX = useSpring(mousePos.x, { stiffness: 50, damping: 20 })
-  const smoothMouseY = useSpring(mousePos.y, { stiffness: 50, damping: 20 })
-
-  const heroRotateX = useTransform(smoothMouseY, [-1, 1], [5, -5])
-  const heroRotateY = useTransform(smoothMouseX, [-1, 1], [-5, 5])
-  const heroTranslateX = useTransform(smoothMouseX, [-1, 1], [-30, 30])
-  const heroTranslateY = useTransform(smoothMouseY, [-1, 1], [-20, 20])
-
+function Counter({ value, suffix }: { value: number; suffix: string }) {
+  const [n, setN] = useState(0)
+  const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    const handleMouse = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth - 0.5) * 2
-      const y = (e.clientY / window.innerHeight - 0.5) * 2
-      setMousePos({ x, y })
-    }
-    const handleScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('mousemove', handleMouse)
-    window.addEventListener('scroll', handleScroll)
-    return () => {
-      window.removeEventListener('mousemove', handleMouse)
-      window.removeEventListener('scroll', handleScroll)
-    }
-  }, [])
+    const el = ref.current
+    if (!el) return
+    const obs = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      const t0 = performance.now()
+      const step = (now: number) => {
+        const p = Math.min((now - t0) / 1400, 1)
+        setN(Math.floor(p * value))
+        if (p < 1) requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+      obs.disconnect()
+    }, { threshold: 0.5 })
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [value])
+  return <span ref={ref}>{n}{suffix}</span>
+}
 
-  const filteredProducts = activeCat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCat)
+/* ---------- data ---------- */
+
+const CATEGORIES = [
+  { no: "01", name: "Mattresses", img: IMG + "/mattresses.jpg", copy: "Orthopedic, rebonded and HD foam.", msg: "Please share your mattress range and prices." },
+  { no: "02", name: "Steel Almirahs", img: IMG + "/almirahs.jpg", copy: "18-gauge, powder-coated, mirror options.", msg: "Please share your steel almirah range and prices." },
+  { no: "03", name: "Dressing Tables", img: IMG + "/dressing.jpg", copy: "Polished steel vanities with mirrors.", msg: "Please share your dressing table range and prices." },
+  { no: "04", name: "Air Coolers", img: IMG + "/coolers.jpg", copy: "Copper motors built for Telangana summers.", msg: "Please share your air cooler range and prices." },
+]
+
+const MARQUEE = ["Orthopedic Mattresses", "Steel Almirahs", "Dressing Tables", "Air Coolers", "Sofa Cushions", "Custom Sizing"]
+
+/* ---------- sections ---------- */
+
+function Nav() {
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const f = () => setScrolled(window.scrollY > 24)
+    f()
+    window.addEventListener("scroll", f, { passive: true })
+    return () => window.removeEventListener("scroll", f)
+  }, [])
+  return (
+    <header className={"fixed top-0 inset-x-0 z-50 transition-all duration-300 " + (scrolled ? "bg-cream/90 backdrop-blur-md border-b hairline" : "") }>
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+        <a href="#top" className="flex items-center gap-3">
+          <img src={IMG + "/maruthi-logo.png"} alt="Maruthi Furnitures" className="h-9 w-auto" />
+          <span className="hidden sm:block font-serif text-xl leading-none">Maruthi<span className="text-bronze">.</span></span>
+        </a>
+        <nav className="hidden lg:flex items-center gap-10 text-[13px] tracking-[0.18em] uppercase text-ink/70">
+          <a className="hover:text-ink transition-colors" href="#collection">Collection</a>
+          <a className="hover:text-ink transition-colors" href="#story">Story</a>
+          <a className="hover:text-ink transition-colors" href="#visit">Showroom</a>
+          <a className="hover:text-ink transition-colors" href="#contact">Contact</a>
+        </nav>
+        <div className="flex items-center gap-4">
+          <a
+            href={wa("Hello Maruthi Furnitures, please share your catalog.")}
+            target="_blank"
+            className="hidden sm:inline-flex items-center gap-2 text-[13px] font-medium bg-ink text-cream px-5 py-2.5 rounded-full hover:bg-bronze-dark transition-colors"
+          >
+            WhatsApp Catalog
+          </a>
+          <button onClick={() => setOpen(!open)} className="lg:hidden p-2 -mr-2" aria-label="Menu">
+            <span className="block w-6 h-px bg-ink mb-1.5" />
+            <span className="block w-6 h-px bg-ink" />
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="lg:hidden overflow-hidden bg-cream border-b hairline"
+          >
+            <div className="px-6 py-6 space-y-4">
+              {[ ["Collection", "#collection"], ["Story", "#story"], ["Showroom", "#visit"], ["Contact", "#contact"] ].map(([l, h]) => (
+                <a key={l} href={h} onClick={() => setOpen(false)} className="block font-serif text-2xl text-ink/80">{l}</a>
+              ))}
+              <a href={wa("Hello Maruthi Furnitures, please share your catalog.")} target="_blank" className="inline-block bg-ink text-cream text-sm px-5 py-2.5 rounded-full">WhatsApp Catalog</a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  )
+}
+
+function Hero() {
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
+  const imgY = useTransform(scrollYProgress, [0, 1], [0, 120])
+  const txtY = useTransform(scrollYProgress, [0, 1], [0, -60])
 
   return (
-    <div className="relative min-h-screen bg-[#0a0a0f] text-white overflow-x-hidden">
-      {/* BACKGROUND LAYERS */}
-      <ParticleCanvas className="fixed inset-0 z-0 pointer-events-none" />
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute top-[10%] left-[15%] w-[500px] h-[500px] bg-gold-600/15 rounded-full blur-[120px] animate-glow-pulse" />
-        <div className="absolute bottom-[10%] right-[10%] w-[400px] h-[400px] bg-gold-800/15 rounded-full blur-[100px] animate-glow-pulse" style={{ animationDelay: '1.5s' }} />
-        <div className="absolute top-[50%] left-[50%] w-[600px] h-[600px] bg-amber-500/8 rounded-full blur-[140px]" />
-      </div>
+    <section id="top" ref={ref} className="relative pt-28 sm:pt-36 pb-16 sm:pb-24">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 lg:gap-6 items-end">
+        <motion.div style={{ y: txtY }} className="lg:col-span-6 order-2 lg:order-1">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.1 }}
+            className="flex items-center gap-3 text-[11px] tracking-widest2 uppercase text-ink/50 mb-8"
+          >
+            <span>Est. 2010</span>
+            <span className="w-8 h-px bg-bronze" />
+            <span>Siddipet, Telangana</span>
+          </motion.div>
 
-      {/* NAVBAR */}
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'glass-dark shadow-lg' : ''}`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-16">
-            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-3 cursor-pointer">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-white font-bold text-lg shadow-glow-gold">M</div>
-              <div className="hidden sm:block">
-                <div className="font-bold text-sm tracking-wide">MARUTHI FURNITURES</div>
-                <div className="text-[9px] text-gold-400 tracking-widest">MATTRESSES | SIDDIPET</div>
-              </div>
-            </motion.div>
+          <h1 className="font-serif font-medium text-[15vw] sm:text-7xl lg:text-[5.2rem] xl:text-[6rem] leading-[0.98] tracking-tight text-balance">
+            <Line>Comfort,</Line>
+            <Line delay={0.12}><em className="text-bronze font-normal">crafted</em> for</Line>
+            <Line delay={0.24}>generations.</Line>
+          </h1>
 
-            <div className="hidden lg:flex items-center gap-7">
-              {[
-                { label: 'Products', href: '#products' },
-                { label: 'Why Us', href: '#features' },
-                { label: 'Showroom', href: '#visit' },
-                { label: 'Contact', href: '#contact' },
-              ].map(item => (
-                <motion.a
-                  key={item.label}
-                  href={item.href}
-                  whileHover={{ y: -2 }}
-                  className="text-sm font-medium text-white/70 hover:text-gold-400 transition-colors"
-                >{item.label}</motion.a>
-              ))}
-            </div>
+          <Fade delay={0.35} className="mt-8 max-w-md">
+            <p className="text-[15px] sm:text-base leading-relaxed text-ink/60">
+              Orthopedic mattresses, steel almirahs, dressing tables, air coolers and sofas —
+              built in Siddipet for South Indian homes. Wholesale and retail, since 2010.
+            </p>
+          </Fade>
 
-            <div className="flex items-center gap-3">
-              <motion.a
-                href={WA('Hello Maruthi Furnitures, I have an inquiry.')}
-                target="_blank"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-green-500/20 transition-all"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm5.3 14.1c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.3-.1.4.2.4.7 1.2 1.4 1.8 1 .9 1.8 1.1 2 1.2.2.1.3.1.4-.1l.5-.6c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/></svg>
-                WhatsApp
-              </motion.a>
-              <button onClick={() => setMenuOpen(!menuOpen)} className="lg:hidden p-2 rounded-lg hover:bg-white/10">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={menuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} /></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="lg:hidden glass-dark border-t border-white/10 overflow-hidden"
+          <Fade delay={0.5} className="mt-9 flex flex-wrap items-center gap-5">
+            <a
+              href="#visit"
+              className="inline-flex items-center gap-3 bg-ink text-cream px-7 py-4 rounded-full text-sm font-medium hover:bg-bronze-dark transition-colors"
             >
-              <div className="px-4 py-4 space-y-3">
-                {[{ label: 'Products', href: '#products' }, { label: 'Why Us', href: '#features' }, { label: 'Showroom', href: '#visit' }, { label: 'Contact', href: '#contact' }].map(item => (
-                  <a key={item.label} href={item.href} onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-white/70 py-2">{item.label}</a>
-                ))}
-                <a href={WA('Hello Maruthi Furnitures, I have an inquiry.')} target="_blank" className="block bg-green-600 text-white text-sm font-semibold px-4 py-3 rounded-xl text-center">WhatsApp</a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.nav>
-
-      {/* HERO 3D */}
-      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center z-10">
-        <motion.div
-          style={{ y: heroY, opacity: heroOpacity, scale: heroScale }}
-          className="relative max-w-7xl mx-auto px-4 sm:px-6 w-full"
-        >
-          <div style={{ perspective: '1200px' }}>
-            <motion.div
-              style={{ rotateX: heroRotateX, rotateY: heroRotateY, x: heroTranslateX, y: heroTranslateY, transformStyle: 'preserve-3d' }}
-              className="relative"
+              Visit the Showroom
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
+            </a>
+            <a
+              href={wa("Hello Maruthi Furnitures, please share your catalog.")}
+              target="_blank"
+              className="group text-sm font-medium text-ink/70 hover:text-ink transition-colors"
             >
-              {FLOATING_CARDS.map((card, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.5 + card.delay, duration: 0.8, ease: 'backOut' }}
-                  className="absolute hidden lg:block glass-card p-4 shadow-2xl"
-                  style={{ top: card.top, left: card.left, transform: `translateZ(${card.depth}px)`, transformStyle: 'preserve-3d' }}
-                >
-                  <motion.div
-                    animate={{ y: [0, -15, 0] }}
-                    transition={{ duration: 4 + i, repeat: Infinity, ease: 'easeInOut', delay: card.delay }}
-                    className="flex items-center gap-3"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-500/30 to-gold-700/20 flex items-center justify-center">
-                      <ProductIcon name={card.icon} className="w-6 h-6 text-gold-300" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-white">{card.label}</div>
-                      <div className="text-[10px] text-gold-400">{card.sub}</div>
-                    </div>
-                  </motion.div>
-                </motion.div>
-              ))}
-
-              <div className="text-center py-20" style={{ transform: 'translateZ(80px)', transformStyle: 'preserve-3d' }}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="inline-flex items-center gap-2 glass px-4 py-1.5 rounded-full mb-6"
-                >
-                  <span className="inline-block w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-xs font-semibold tracking-wide text-white/80">SERVING SIDDIPET SINCE 2010</span>
-                </motion.div>
-
-                <motion.h1
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3, duration: 0.8 }}
-                  className="text-5xl sm:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight"
-                  style={{ fontFamily: 'var(--font-display, Syne, system-ui, sans-serif)' }}
-                >
-                  <span className="text-white">Furniture</span>
-                  <br />
-                  <span className="gradient-text-shimmer">& Mattresses</span>
-                  <br />
-                  <span className="text-white/80 text-3xl sm:text-5xl lg:text-6xl">Built to Last</span>
-                </motion.h1>
-
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="text-base sm:text-lg text-white/60 max-w-xl mx-auto mt-6"
-                >
-                  Steel almirahs, orthopedic mattresses, dressing tables, air coolers & sofas.
-                  Wholesale & retail. Custom sizing available.
-                </motion.p>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 }}
-                  className="flex flex-wrap items-center justify-center gap-4 mt-8"
-                >
-                  <motion.a
-                    href="#products"
-                    whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(217,119,6,0.5)' }}
-                    whileTap={{ scale: 0.95 }}
-                    className="inline-flex items-center gap-2 bg-gradient-to-r from-gold-500 to-gold-700 text-white font-semibold px-8 py-4 rounded-2xl shadow-glow-gold-lg transition-all"
-                  >
-                    Browse Products
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
-                  </motion.a>
-                  <motion.a
-                    href={WA('Hello, please share your product catalog and prices.')}
-                    target="_blank"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="inline-flex items-center gap-2 glass border border-white/20 text-white font-semibold px-8 py-4 rounded-2xl hover:border-green-400/50 transition-all"
-                  >
-                    Get Catalog
-                  </motion.a>
-                </motion.div>
-              </div>
-            </motion.div>
-          </div>
+              Get the catalog on WhatsApp
+              <span className="inline-block ml-1 transition-transform group-hover:translate-x-1">→</span>
+            </a>
+          </Fade>
 
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.5 }}
-            className="absolute bottom-8 left-1/2 -translate-x-1/2"
+            transition={{ delay: 0.7 }}
+            className="mt-12 flex flex-wrap gap-x-10 gap-y-3 text-[12px] tracking-[0.15em] uppercase text-ink/45"
           >
-            <motion.div
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className="flex flex-col items-center gap-2"
-            >
-              <span className="text-[10px] text-white/40 tracking-widest uppercase">Scroll</span>
-              <svg className="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
-            </motion.div>
+            <span>15+ Years</span>
+            <span>5000+ Homes</span>
+            <span>Open All 7 Days</span>
           </motion.div>
         </motion.div>
-      </section>
 
-      {/* STATS */}
-      <section className="relative z-10 py-20">
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="max-w-5xl mx-auto px-4 grid grid-cols-3 gap-4 sm:gap-8"
-        >
-          {[
-            { value: 15, suffix: '+', label: 'Years Experience' },
-            { value: 5000, suffix: '+', label: 'Happy Customers' },
-            { value: 30, suffix: '+', label: 'Product Models' },
-          ].map((stat, i) => (
-            <motion.div key={i} variants={scaleIn} className="text-center glass-card p-6">
-              <Counter value={stat.value} suffix={stat.suffix} />
-              <div className="text-xs text-white/50 mt-2 tracking-wide">{stat.label}</div>
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* PRODUCTS */}
-      <section id="products" className="relative z-10 py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="lg:col-span-6 order-1 lg:order-2 relative">
+          <RevealImg delay={0.15} className="aspect-[4/5] sm:aspect-[5/6] lg:aspect-[4/5] rounded-b-[2px]">
+            <Parallax src={IMG + "/hero-suite.jpg"} alt="Maruthi living suite" className="w-full h-full" strength={40} />
+          </RevealImg>
           <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="text-center mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9, duration: 0.8, ease: EASE }}
+            className="absolute -bottom-6 left-4 sm:left-8 bg-cream border hairline px-5 py-4 shadow-card"
           >
-            <motion.div variants={fadeUp} className="text-sm font-bold text-gold-400 tracking-widest uppercase mb-2">Collection</motion.div>
-            <motion.h2 variants={fadeUp} className="text-4xl sm:text-5xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>Products We Offer</motion.h2>
-            <motion.p variants={fadeUp} className="text-white/50 mt-3 max-w-xl mx-auto">Premium furniture & mattresses. Wholesale & retail with custom sizing.</motion.p>
+            <div className="text-[10px] tracking-widest2 uppercase text-bronze mb-1">Orthopedic Certified</div>
+            <div className="font-serif text-lg leading-tight">Doctor-approved sleep systems</div>
           </motion.div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
-            {CATEGORIES.map(cat => (
-              <motion.button
-                key={cat.key}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setActiveCat(cat.key)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${activeCat === cat.key ? 'bg-gradient-to-r from-gold-500 to-gold-700 text-white shadow-glow-gold' : 'glass text-white/60 hover:text-white border border-white/10'}`}
-              >{cat.label}</motion.button>
-            ))}
-          </div>
-
           <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.1 }}
+            className="absolute top-5 right-5 bg-cream/90 backdrop-blur px-4 py-2 text-[10px] tracking-[0.25em] uppercase text-ink/60"
           >
-            {filteredProducts.map((product, i) => (
-              <motion.div key={product.name + i} variants={fadeUp}>
-                <TiltCard className="glass-card p-6 h-full hover:border-gold-500/30 transition-colors">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-800/10 flex items-center justify-center mb-4">
-                    <ProductIcon name={product.icon} className="w-8 h-8 text-gold-300" />
-                  </div>
-                  <span className="inline-block bg-gold-500/20 text-gold-300 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full mb-3">{product.tag}</span>
-                  <h3 className="font-bold text-base text-white leading-snug">{product.name}</h3>
-                  <p className="text-sm text-white/50 mt-2">{product.desc}</p>
-                  <div className="text-xs text-white/40 mt-2">Sizes: {product.sizes}</div>
-                  <a
-                    href={WA(`Hello, I am interested in: ${product.name}. Please share details.`)}
-                    target="_blank"
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-green-400 hover:text-green-300 transition-colors"
-                  >
-                    Inquire
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
-                  </a>
-                </TiltCard>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-12 glass-card p-8 sm:p-10 text-center"
-          >
-            <h3 className="text-xl sm:text-2xl font-bold">Dealer or Interior Contractor?</h3>
-            <p className="text-white/50 mt-2 max-w-xl mx-auto">Special wholesale pricing on bulk orders. Contact us for dealer rates and credit facilities.</p>
-            <motion.a
-              href={WA('I am a dealer/contractor. Please share wholesale pricing.')}
-              target="_blank"
-              whileHover={{ scale: 1.05 }}
-              className="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold-500 to-gold-700 text-white font-semibold px-6 py-3 rounded-xl shadow-glow-gold"
-            >Get Wholesale Pricing</motion.a>
+            4K Showroom
           </motion.div>
         </div>
-      </section>
+      </div>
+    </section>
+  )
+}
 
-      {/* FEATURES */}
-      <section id="features" className="relative z-10 py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-          >
-            <motion.div variants={fadeUp} className="text-center mb-12">
-              <div className="text-sm font-bold text-gold-400 tracking-widest uppercase mb-2">Why Choose Us</div>
-              <h2 className="text-4xl sm:text-5xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>The Maruthi Advantage</h2>
-            </motion.div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {FEATURES.map((f, i) => (
-                <motion.div
-                  key={i}
-                  variants={fadeUp}
-                  whileHover={{ y: -8 }}
-                  className="glass-card p-6 group"
-                >
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-gold-800/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <FeatureIcon name={f.icon} className="w-7 h-7 text-gold-300" />
-                  </div>
-                  <h3 className="font-bold text-base text-white">{f.title}</h3>
-                  <p className="text-sm text-white/50 mt-2">{f.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* SHOWROOM */}
-      <section id="visit" className="relative z-10 py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid lg:grid-cols-2 gap-8 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="space-y-6"
-            >
-              <div className="text-sm font-bold text-gold-400 tracking-widest uppercase">Visit Showroom</div>
-              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>Experience Quality Firsthand</h2>
-              <p className="text-white/50">Walk into our flagship showroom. Test mattress firmness, examine steel build quality, explore 100+ pieces on display.</p>
-
-              <div className="space-y-3">
-                {[
-                  { label: 'Address', value: 'Bypass Road, Mytri Vanam, Beside RS Metro Garden, Siddipet - 502103' },
-                  { label: 'Hours', value: 'Mon-Sun: 9:30 AM to 9:30 PM' },
-                  { label: 'Phone', value: '+91 9908267125', link: 'tel:+919908267125' },
-                ].map((item, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl glass flex items-center justify-center shrink-0">
-                      <svg className="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={i === 0 ? 'M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z M12 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2z' : i === 1 ? 'M12 8v4l2 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' : 'M3 5a2 2 0 0 1 2-2h2l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v2a2 2 0 0 1-2 2A16 16 0 0 1 3 5z'} /></svg>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-white/40 uppercase tracking-wide font-bold">{item.label}</div>
-                      {item.link ? (
-                        <a href={item.link} className="text-sm text-gold-400 font-semibold hover:text-gold-300">{item.value}</a>
-                      ) : (
-                        <div className="text-sm text-white/80 font-medium">{item.value}</div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                <motion.a
-                  href="https://maps.app.goo.gl/HXXPsA8vDLrzfBRb6?g_st=iw"
-                  target="_blank"
-                  whileHover={{ scale: 1.05 }}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-gold-500 to-gold-700 text-white font-semibold px-6 py-3 rounded-xl shadow-glow-gold"
-                >Directions</motion.a>
-                <motion.a
-                  href={WA('I am planning a visit to your showroom.')}
-                  target="_blank"
-                  whileHover={{ scale: 1.05 }}
-                  className="inline-flex items-center gap-2 glass border border-white/20 text-white font-semibold px-6 py-3 rounded-xl"
-                >Schedule Visit</motion.a>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="glass-card overflow-hidden h-96 lg:min-h-[500px]"
-            >
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3805.2!2d78.8!3d17.1!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTfCsDA2JzAwLjAiTiA3OMKwNDgnMDAuMCJF!5e0!3m2!1sen!2sin!4v1700000000000"
-                width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-              />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section id="contact" className="relative z-10 py-24">
-        <div className="max-w-4xl mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="relative glass-card p-10 sm:p-14 text-center overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-gold-600/20 via-transparent to-gold-800/20 animate-gradient-shift" style={{ backgroundSize: '200% 200%' }} />
-            <div className="relative">
-              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'var(--font-display, Syne, sans-serif)' }}>Ready to Find Your Perfect Furniture?</h2>
-              <p className="text-white/60 mt-3 text-lg">Get in touch today. Quick responses on WhatsApp.</p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                <motion.a
-                  href={WA('Hello, I have an inquiry about your products.')}
-                  target="_blank"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-green-500/30"
-                >WhatsApp</motion.a>
-                <motion.a
-                  href="tel:+919908267125"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 bg-white text-slate-900 font-bold px-8 py-4 rounded-2xl"
-                >Call Now</motion.a>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="relative z-10 glass-dark border-t border-white/5 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/5">
-            <div className="lg:col-span-2">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-white font-bold text-lg">M</div>
-                <div>
-                  <div className="font-bold text-white text-sm">MARUTHI FURNITURES</div>
-                  <div className="text-[9px] text-gold-400">MATTRESSES | SIDDIPET</div>
-                </div>
-              </div>
-              <p className="text-sm text-white/40 max-w-md leading-relaxed">Siddipet premier furniture showroom. Steel almirahs, orthopedic mattresses, dressing tables, air coolers, sofa cushions. Wholesale & retail since 2010.</p>
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white/60 uppercase tracking-wider mb-4">Links</div>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#products" className="text-white/40 hover:text-gold-400 transition-colors">Products</a></li>
-                <li><a href="#features" className="text-white/40 hover:text-gold-400 transition-colors">Why Us</a></li>
-                <li><a href="#visit" className="text-white/40 hover:text-gold-400 transition-colors">Showroom</a></li>
-                <li><a href="#contact" className="text-white/40 hover:text-gold-400 transition-colors">Contact</a></li>
-              </ul>
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white/60 uppercase tracking-wider mb-4">Contact</div>
-              <div className="space-y-2 text-sm text-white/40">
-                <div><a href="tel:+919908267125" className="hover:text-gold-400">+91 9908267125</a></div>
-                <div>maruthifurnitures001@gmail.com</div>
-                <div>UPI: paytm.s36d65m@pty</div>
-                <div className="pt-2"><a href={WA('Hello')} target="_blank" className="text-green-400 font-semibold hover:text-green-300">WhatsApp</a></div>
-              </div>
-            </div>
-          </div>
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/30">
-            <div>(c) 2026 Maruthi Furnitures & Mattresses. All Rights Reserved.</div>
-            <a href="#" className="hover:text-gold-400">Back to Top</a>
-          </div>
-        </div>
-      </footer>
-
-      {/* FLOATING WHATSAPP */}
-      <motion.a
-        href={WA('Hello, I have an inquiry.')}
-        target="_blank"
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 1, type: 'spring' }}
-        className="fixed bottom-6 right-6 z-50"
+function Marquee() {
+  const row = [...MARQUEE, ...MARQUEE]
+  return (
+    <div className="border-y hairline bg-sand/60 py-4 overflow-hidden">
+      <motion.div
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+        className="flex whitespace-nowrap will-change-transform"
       >
-        <motion.div
-          animate={{ boxShadow: ['0 0 0 0 rgba(34,197,94,0.5)', '0 0 0 15px rgba(34,197,94,0)', '0 0 0 0 rgba(34,197,94,0)'] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="bg-green-600 hover:bg-green-500 text-white rounded-full p-4 shadow-2xl flex items-center gap-2"
-        >
-          <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm5.3 14.1c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.3-.1.4.2.4.7 1.2 1.4 1.8 1 .9 1.8 1.1 2 1.2.2.1.3.1.4-.1l.5-.6c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/></svg>
-          <span className="hidden sm:inline font-semibold text-sm pr-2">WhatsApp Us</span>
-        </motion.div>
-      </motion.a>
+        {row.map((t, i) => (
+          <span key={i} className="flex items-center">
+            <span className="font-serif italic text-xl sm:text-2xl text-ink/70 px-4">{t}</span>
+            <span className="text-bronze px-4">—</span>
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  )
+}
+
+function Collection() {
+  return (
+    <section id="collection" className="py-24 sm:py-32">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8">
+        {/* heading */}
+        <div className="grid lg:grid-cols-12 gap-6 items-end mb-16 sm:mb-24">
+          <Fade className="lg:col-span-7">
+            <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-4">The Collection</div>
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.02] text-balance">
+              Five rooms,<br />one promise of permanence.
+            </h2>
+          </Fade>
+          <Fade delay={0.1} className="lg:col-span-4 lg:col-start-9">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-ink/55">
+              Every series is specified like architecture — certified foam densities, 18-gauge
+              cold-rolled steel and hand-finished polish. Explore each room below.
+            </p>
+          </Fade>
+        </div>
+
+        {/* row 1 — sleep */}
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-24 sm:mb-32">
+          <RevealImg className="lg:col-span-7 aspect-[4/3] sm:aspect-[16/11]">
+            <Parallax src={IMG + "/eurotop-mattress.jpg"} alt="Orthopedic eurotop mattress" className="w-full h-full" />
+          </RevealImg>
+          <Fade className="lg:col-span-4 lg:col-start-9">
+            <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-3">01 — Sleep Systems</div>
+            <h3 className="font-serif text-3xl sm:text-4xl mb-4">Orthopedic Eurotop</h3>
+            <p className="text-sm sm:text-[15px] text-ink/55 leading-relaxed mb-5">
+              Rebonded and 32D jacquard cores engineered for neutral spinal alignment —
+              single to king, 4 to 6 inch profiles.
+            </p>
+            <div className="text-[12px] tracking-[0.12em] uppercase text-ink/40 mb-6">72×36 · 75×36 · 75×72 King</div>
+            <a href={wa("Please share the mattress range and prices.")} target="_blank" className="group inline-flex items-center gap-2 text-sm font-medium border-b border-ink/30 pb-1 hover:border-bronze hover:text-bronze-dark transition-colors">
+              Explore the sleep series <span className="transition-transform group-hover:translate-x-1">→</span>
+            </a>
+          </Fade>
+        </div>
+
+        {/* row 2 — storage (flipped) */}
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-24 sm:mb-32">
+          <Fade className="lg:col-span-4 lg:order-1 order-2">
+            <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-3">02 — Storage</div>
+            <h3 className="font-serif text-3xl sm:text-4xl mb-4">Steel Almirahs</h3>
+            <p className="text-sm sm:text-[15px] text-ink/55 leading-relaxed mb-5">
+              Heavy 18-gauge cold-rolled wardrobes with multi-point locking,
+              integrated safes and full mirror options.
+            </p>
+            <div className="text-[12px] tracking-[0.12em] uppercase text-ink/40 mb-6">P.C 48 · P.C 46 · Family 38</div>
+            <a href={wa("Please share the steel almirah range and prices.")} target="_blank" className="group inline-flex items-center gap-2 text-sm font-medium border-b border-ink/30 pb-1 hover:border-bronze hover:text-bronze-dark transition-colors">
+              Explore storage <span className="transition-transform group-hover:translate-x-1">→</span>
+            </a>
+          </Fade>
+          <RevealImg className="lg:col-span-7 lg:col-start-6 lg:order-2 order-1 aspect-[4/3] sm:aspect-[16/11]">
+            <Parallax src={IMG + "/steel-almirah.jpg"} alt="Steel almirah wardrobe" className="w-full h-full" />
+          </RevealImg>
+        </div>
+
+        {/* row 3 — dressing + climate pair */}
+        <div className="grid sm:grid-cols-2 gap-8 lg:gap-12 mb-24 sm:mb-32">
+          <div>
+            <RevealImg className="aspect-[4/5]">
+              <Parallax src={IMG + "/teak-vanity.jpg"} alt="Dressing table vanity" className="w-full h-full" strength={40} />
+            </RevealImg>
+            <Fade className="mt-5 flex items-baseline justify-between gap-4">
+              <div>
+                <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-1">03 — Dressing</div>
+                <div className="font-serif text-2xl">Polished Vanity Units</div>
+              </div>
+              <a href={wa("Please share the dressing table range and prices.")} target="_blank" className="text-sm text-bronze-dark hover:text-ink transition-colors whitespace-nowrap">Inquire →</a>
+            </Fade>
+          </div>
+          <div className="sm:mt-16">
+            <RevealImg delay={0.1} className="aspect-[4/5]">
+              <Parallax src={IMG + "/tower-cooler.jpg"} alt="Tower air cooler" className="w-full h-full" strength={40} />
+            </RevealImg>
+            <Fade delay={0.1} className="mt-5 flex items-baseline justify-between gap-4">
+              <div>
+                <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-1">04 — Climate</div>
+                <div className="font-serif text-2xl">Cool Xpert Towers</div>
+              </div>
+              <a href={wa("Please share the air cooler range and prices.")} target="_blank" className="text-sm text-bronze-dark hover:text-ink transition-colors whitespace-nowrap">Inquire →</a>
+            </Fade>
+          </div>
+        </div>
+
+        {/* row 4 — living banner */}
+        <RevealImg className="relative aspect-[16/9] sm:aspect-[21/9]">
+          <Parallax src={IMG + "/modular-lounge.jpg"} alt="Modular lounge seating" className="w-full h-full" strength={60} />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-ink/10 to-transparent" />
+          <Fade className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 text-cream">
+            <div className="text-[11px] tracking-widest2 uppercase text-bronze-light mb-2">05 — Living</div>
+            <div className="font-serif text-3xl sm:text-4xl">Bespoke Modular Lounges</div>
+            <a href={wa("Please share the sofa and cushion set range.")} target="_blank" className="mt-3 inline-block text-sm border-b border-cream/50 pb-0.5 hover:border-cream transition-colors">Configure your 3+1+1 →</a>
+          </Fade>
+        </RevealImg>
+      </div>
+    </section>
+  )
+}
+
+function CategoryGrid() {
+  return (
+    <section className="pb-24 sm:pb-32">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {CATEGORIES.map((c, i) => (
+            <Fade key={c.no} delay={i * 0.08}>
+              <a href={wa(c.msg)} target="_blank" className="group block">
+                <div className="overflow-hidden aspect-[3/4] mb-4">
+                  <img
+                    src={c.img}
+                    alt={c.name}
+                    className="w-full h-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[11px] tracking-widest2 text-ink/40">{c.no}</span>
+                  <span className="font-serif text-xl sm:text-2xl group-hover:text-bronze-dark transition-colors">{c.name}</span>
+                </div>
+                <p className="text-[13px] text-ink/45 mt-1">{c.copy}</p>
+              </a>
+            </Fade>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Story() {
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+  const y = useTransform(scrollYProgress, [0, 1], ["-12%", "12%"])
+
+  return (
+    <section id="story" ref={ref} className="relative">
+      <div className="relative h-[70vh] sm:h-[85vh] overflow-hidden">
+        <motion.img
+          src={IMG + "/showroom-branded.jpg"}
+          alt="Maruthi showroom, Siddipet"
+          style={{ y }}
+          className="absolute inset-0 w-full h-[130%] object-cover will-change-transform"
+        />
+        <div className="absolute inset-0 bg-ink/35" />
+        <div className="absolute inset-0 flex items-center">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 w-full">
+            <Fade>
+              <div className="text-[11px] tracking-widest2 uppercase text-bronze-light mb-5">The Story</div>
+              <blockquote className="font-serif italic text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] text-cream max-w-3xl text-balance">
+                “Fifteen years of trust, built one home at a time.”
+              </blockquote>
+              <p className="mt-6 max-w-xl text-sm sm:text-[15px] leading-relaxed text-cream/70">
+                What began as a single counter on Bypass Road is now Siddipet's destination
+                for sleep and steel — run by the same family, with the same refusal to
+                compromise on gauge, density or grain.
+              </p>
+            </Fade>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-b hairline bg-cream">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-12 grid grid-cols-3 divide-x divide-ink/10 text-center">
+          {[
+            { v: 15, s: "+", l: "Years in Siddipet" },
+            { v: 5000, s: "+", l: "Homes furnished" },
+            { v: 30, s: "+", l: "Products in range" },
+          ].map((s, i) => (
+            <Fade key={i} delay={i * 0.08} className="px-3">
+              <div className="font-serif text-4xl sm:text-5xl"><Counter value={s.v} suffix={s.s} /></div>
+              <div className="mt-2 text-[11px] tracking-[0.18em] uppercase text-ink/45">{s.l}</div>
+            </Fade>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Visit() {
+  return (
+    <section id="visit" className="py-24 sm:py-32">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+        <RevealImg className="lg:col-span-6 aspect-[4/3]">
+          <Parallax src={IMG + "/showroom.jpg"} alt="Inside the Maruthi showroom" className="w-full h-full" strength={40} />
+        </RevealImg>
+        <div className="lg:col-span-5 lg:col-start-8">
+          <Fade>
+            <div className="text-[11px] tracking-widest2 uppercase text-bronze mb-4">The Showroom</div>
+            <h2 className="font-serif text-4xl sm:text-5xl leading-[1.05] mb-6 text-balance">
+              Touch it. Test it. Then decide.
+            </h2>
+            <p className="text-sm sm:text-[15px] text-ink/55 leading-relaxed mb-8">
+              Press every mattress, swing every almirah door and check every joint under
+              showroom light. Our team walks you through sizes, foam densities and steel gauges
+              without a single hard sell.
+            </p>
+          </Fade>
+          <Fade delay={0.1}>
+            <dl className="space-y-4 text-sm border-t hairline pt-8">
+              {[
+                ["Address", "Bypass Road, Mytri Vanam, Beside RS Metro Garden, Siddipet — 502103"],
+                ["Hours", "Monday to Sunday, 9:30 AM – 9:30 PM"],
+                ["Phone", "+91 9908267125"],
+              ].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[90px_1fr] gap-4">
+                  <dt className="text-[11px] tracking-widest2 uppercase text-ink/40 pt-0.5">{k}</dt>
+                  <dd className="text-ink/75">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Fade>
+          <Fade delay={0.2} className="mt-9 flex flex-wrap gap-4">
+            <a
+              href="https://maps.app.goo.gl/HXXPsA8vDLrzfBRb6?g_st=iw"
+              target="_blank"
+              className="inline-flex items-center gap-2 bg-ink text-cream px-6 py-3.5 rounded-full text-sm font-medium hover:bg-bronze-dark transition-colors"
+            >
+              Get directions
+            </a>
+            <a
+              href={wa("Hello, I am planning a visit to the showroom.")}
+              target="_blank"
+              className="inline-flex items-center gap-2 border border-ink/25 px-6 py-3.5 rounded-full text-sm font-medium hover:border-ink hover:bg-ink hover:text-cream transition-colors"
+            >
+              Schedule a visit
+            </a>
+          </Fade>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CTA() {
+  return (
+    <section id="contact" className="bg-ink text-cream">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-20 sm:py-28 grid lg:grid-cols-12 gap-10 items-center">
+        <Fade className="lg:col-span-8">
+          <div className="text-[11px] tracking-widest2 uppercase text-bronze-light mb-5">Concierge</div>
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.05] text-balance">
+            Bring your room's measurements.<br /><em className="text-bronze-light font-normal">We will do the rest.</em>
+          </h2>
+        </Fade>
+        <Fade delay={0.12} className="lg:col-span-4">
+          <p className="text-sm text-cream/60 leading-relaxed mb-7">
+            Custom sizes, dealer pricing and credit for contractors — one WhatsApp
+            message away. Replies within the hour, all seven days.
+          </p>
+          <a
+            href={wa("Hello Maruthi Furnitures, I have an inquiry.")}
+            target="_blank"
+            className="inline-flex items-center justify-center gap-2 bg-cream text-ink px-8 py-4 rounded-full text-sm font-semibold hover:bg-bronze-light transition-colors w-full sm:w-auto"
+          >
+            WhatsApp the concierge
+          </a>
+        </Fade>
+      </div>
+    </section>
+  )
+}
+
+function Footer() {
+  return (
+    <footer className="bg-cream border-t hairline">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-16 pb-8">
+        <div className="font-serif text-[16vw] sm:text-8xl lg:text-[9rem] leading-none tracking-tight text-ink/90 select-none">
+          Maruthi<span className="text-bronze">.</span>
+        </div>
+        <div className="mt-10 grid sm:grid-cols-3 gap-8 text-sm">
+          <div>
+            <div className="text-[11px] tracking-widest2 uppercase text-ink/40 mb-3">Visit</div>
+            <p className="text-ink/60 leading-relaxed">Bypass Road, Mytri Vanam,<br />Beside RS Metro Garden, Siddipet 502103</p>
+          </div>
+          <div>
+            <div className="text-[11px] tracking-widest2 uppercase text-ink/40 mb-3">Contact</div>
+            <p className="text-ink/60 leading-relaxed">
+              <a className="hover:text-ink" href="tel:+919908267125">+91 9908267125</a><br />
+              maruthifurnitures001@gmail.com<br />
+              UPI: paytm.s36d65m@pty
+            </p>
+          </div>
+          <div>
+            <div className="text-[11px] tracking-widest2 uppercase text-ink/40 mb-3">Explore</div>
+            <ul className="space-y-1.5 text-ink/60">
+              <li><a className="hover:text-ink" href="#collection">Collection</a></li>
+              <li><a className="hover:text-ink" href="#story">Story</a></li>
+              <li><a className="hover:text-ink" href="#visit">Showroom</a></li>
+              <li><a className="hover:text-ink" href={wa("Hello") } target="_blank">WhatsApp</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-14 pt-6 border-t hairline flex flex-col sm:flex-row justify-between gap-3 text-[11px] tracking-[0.15em] uppercase text-ink/35">
+          <span>© 2026 Maruthi Furnitures &amp; Mattresses</span>
+          <span>Siddipet · Est. 2010</span>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+/* ---------- page ---------- */
+
+export default function MarketingHome() {
+  return (
+    <div className="bg-cream text-ink min-h-screen overflow-x-hidden">
+      <Nav />
+      <main>
+        <Hero />
+        <Marquee />
+        <Collection />
+        <CategoryGrid />
+        <Story />
+        <Visit />
+        <CTA />
+      </main>
+      <Footer />
     </div>
   )
 }

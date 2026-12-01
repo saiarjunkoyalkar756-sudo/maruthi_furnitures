@@ -3,8 +3,18 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN SYSTEM — MARUTHI FURNITURES (3D / Glassmorphism)
+   DESIGN SYSTEM — MARUTHI FURNITURES
+   Editorial cream palette + POS theme variables
    ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: #A08050;
+  color: #ffffff;
+}
 
 /* === POS THEME VARIABLES === */
 :root,
@@ -54,16 +64,13 @@
 
 @layer base {
   body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f1f5f9;
-    color: #0f172a;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
-/* === THEME HELPERS === */
+/* === THEME HELPERS (POS) === */
 .bg-theme-primary { background-color: var(--theme-primary) !important; }
 .bg-theme-hover:hover { background-color: var(--theme-primary-hover) !important; }
 .text-theme-primary { color: var(--theme-primary) !important; }
@@ -74,55 +81,11 @@
 .text-theme-accent { color: var(--theme-accent) !important; }
 .ring-theme { --tw-ring-color: var(--theme-ring); }
 
-/* === GLASSMORPHISM === */
-.glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.glass-dark {
-  background: rgba(10, 10, 15, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.glass-card {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 1.5rem;
-}
-
-/* === GRADIENT TEXT === */
-.gradient-text-gold {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.gradient-text-shimmer {
-  background: linear-gradient(90deg, #fbbf24 0%, #fef3c7 25%, #fbbf24 50%, #d97706 75%, #fbbf24 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer 3s linear infinite;
-}
-
-/* === 3D UTILITIES === */
-.perspective-1000 { perspective: 1000px; }
-.perspective-1200 { perspective: 1200px; }
-.perspective-2000 { perspective: 2000px; }
-.preserve-3d { transform-style: preserve-3d; }
-.backface-hidden { backface-visibility: hidden; }
-
 /* === SCROLLBAR === */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
-::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.4); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(217, 119, 6, 0.6); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #C9AE7F; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #A08050; }
 
 /* === ANIMATIONS === */
 @keyframes fadeIn {
@@ -137,17 +100,7 @@
 }
 .animate-slide-in { animation: slideIn 0.25s ease-out; }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-/* === COMPONENT CLASSES === */
+/* === POS COMPONENT CLASSES === */
 @layer components {
   .pos-card { @apply bg-white rounded-2xl border border-slate-200 shadow-sm; }
   .pos-btn { @apply inline-flex items-center justify-center gap-2 font-semibold text-sm px-4 py-2.5 rounded-xl transition-all duration-200; }
@@ -163,6 +116,10 @@
   .pos-table tbody td { @apply px-4 py-3 border-b border-slate-100 text-slate-700; }
   .pos-table tbody tr:hover { @apply bg-slate-50; }
 }
+
+/* === EDITORIAL HELPERS === */
+.hairline { border-color: rgba(28, 25, 23, 0.12); }
+.text-balance { text-wrap: balance; }
 
 /* === PRINT === */
 @media print {

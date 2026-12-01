@@ -1,24 +1,24 @@
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans, Syne } from 'next/font/google'
+import { Inter, Cormorant_Garamond } from 'next/font/google'
 import './globals.css'
 
-const jakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-sans',
   display: 'swap',
 })
 
-const syne = Syne({
+const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display',
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
   display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'Maruthi Furnitures & Mattresses — Siddipet | Premium Furniture Showroom',
-  description: 'Steel almirahs, orthopedic mattresses, dressing tables, air coolers & sofa cushions. Wholesale & retail. Serving Siddipet since 2010. Custom sizing available.',
+  title: 'Maruthi Furnitures & Mattresses — Siddipet | Furniture Showroom',
+  description: 'Orthopedic mattresses, steel almirahs, dressing tables, air coolers and sofa cushions. Wholesale and retail. Serving Siddipet since 2010.',
   manifest: '/manifest.json',
   icons: {
     icon: '/app.ico',
@@ -28,10 +28,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${syne.variable}`}>
-      <body className="font-sans bg-[#f6f8f7] text-slate-900 antialiased">
-        {children}
-      </body>
+    <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
+      <body className="font-sans bg-cream text-ink antialiased">{children}</body>
     </html>
   )
 }
