@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   DESIGN SYSTEM — MARUTHI FURNITURES
+   Editorial cream palette + POS theme variables
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: #A08050;
+  color: #ffffff;
+}
+
+/* === POS THEME VARIABLES === */
 :root,
 [data-theme="emerald"] {
   --theme-primary: #005a36;
@@ -23,17 +38,6 @@
   --theme-accent: #f59e0b;
   --theme-accent-hover: #d97706;
   --theme-ring: rgba(6, 78, 59, 0.25);
-}
-
-[data-theme="mint"] {
-  --theme-primary: #15803d;
-  --theme-primary-hover: #166534;
-  --theme-primary-dark: #14532d;
-  --theme-primary-light: #f0fdf4;
-  --theme-primary-border: #86efac;
-  --theme-accent: #eab308;
-  --theme-accent-hover: #ca8a04;
-  --theme-ring: rgba(21, 128, 61, 0.25);
 }
 
 [data-theme="slate"] {
@@ -60,74 +64,66 @@
 
 @layer base {
   body {
-    font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f6f8f7;
-    color: #0f172a;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
-/* Theme helper classes */
-.bg-theme-primary {
-  background-color: var(--theme-primary) !important;
+/* === THEME HELPERS (POS) === */
+.bg-theme-primary { background-color: var(--theme-primary) !important; }
+.bg-theme-hover:hover { background-color: var(--theme-primary-hover) !important; }
+.text-theme-primary { color: var(--theme-primary) !important; }
+.border-theme-primary { border-color: var(--theme-primary) !important; }
+.border-theme-border { border-color: var(--theme-primary-border) !important; }
+.bg-theme-light { background-color: var(--theme-primary-light) !important; }
+.bg-theme-accent { background-color: var(--theme-accent) !important; }
+.text-theme-accent { color: var(--theme-accent) !important; }
+.ring-theme { --tw-ring-color: var(--theme-ring); }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #C9AE7F; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #A08050; }
+
+/* === ANIMATIONS === */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.bg-theme-hover:hover {
-  background-color: var(--theme-primary-hover) !important;
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
 }
-.text-theme-primary {
-  color: var(--theme-primary) !important;
-}
-.border-theme-primary {
-  border-color: var(--theme-primary) !important;
-}
-.border-theme-border {
-  border-color: var(--theme-primary-border) !important;
-}
-.bg-theme-light {
-  background-color: var(--theme-primary-light) !important;
-}
-.bg-theme-accent {
-  background-color: var(--theme-accent) !important;
-}
-.text-theme-accent {
-  color: var(--theme-accent) !important;
+.animate-slide-in { animation: slideIn 0.25s ease-out; }
+
+/* === POS COMPONENT CLASSES === */
+@layer components {
+  .pos-card { @apply bg-white rounded-2xl border border-slate-200 shadow-sm; }
+  .pos-btn { @apply inline-flex items-center justify-center gap-2 font-semibold text-sm px-4 py-2.5 rounded-xl transition-all duration-200; }
+  .pos-btn-primary { background-color: var(--theme-primary); color: white; }
+  .pos-btn-primary:hover { background-color: var(--theme-primary-hover); }
+  .badge { @apply inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full; }
+  .badge-paid { @apply bg-green-100 text-green-700; }
+  .badge-partial { @apply bg-amber-100 text-amber-700; }
+  .badge-pending { @apply bg-red-100 text-red-700; }
+  .badge-low-stock { @apply bg-orange-100 text-orange-700; }
+  .pos-table { @apply w-full text-sm; }
+  .pos-table thead th { @apply text-left text-xs font-bold text-slate-500 uppercase tracking-wider px-4 py-3 bg-slate-50 border-b border-slate-200; }
+  .pos-table tbody td { @apply px-4 py-3 border-b border-slate-100 text-slate-700; }
+  .pos-table tbody tr:hover { @apply bg-slate-50; }
 }
 
-/* Custom sleek scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
+/* === EDITORIAL HELPERS === */
+.hairline { border-color: rgba(28, 25, 23, 0.12); }
+.text-balance { text-wrap: balance; }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Print resets */
+/* === PRINT === */
 @media print {
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
-  
-  aside, header, nav, .no-print {
-    display: none !important;
-  }
-
-  main {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
+  body { background: #ffffff !important; color: #000000 !important; }
+  aside, header, nav, .no-print { display: none !important; }
+  main { margin: 0 !important; padding: 0 !important; }
 }

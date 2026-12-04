@@ -11,13 +11,16 @@ const PROTECTED_UI_PREFIXES = [
   '/reports',
   '/offers',
   '/settings',
+  '/quotations',
 ]
+
+// Paths that are always public (no auth required)
+const PUBLIC_PATHS = ['/', '/login']
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   // 1. Anti-Bypass Guard (Mitigates CVE-2025-29927 spoofing attempts)
-  // If an external client attempts to spoof the internal subrequest header, reject immediately
   if (req.headers.has('x-middleware-subrequest')) {
     const subreqVal = req.headers.get('x-middleware-subrequest')
     if (subreqVal && subreqVal.toLowerCase().includes('middleware')) {
@@ -46,9 +49,8 @@ export async function middleware(req: NextRequest) {
     req.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
   const session = await verifySessionToken(token)
 
-  // 4. Protect API Endpoints (Defense-in-depth: All /api/ routes EXCEPT /api/auth/* require valid session)
+  // 4. Protect API Endpoints (All /api/ routes EXCEPT /api/auth/* require valid session)
   if (pathname.startsWith('/api/')) {
-    // Whitelist public auth endpoints (login, logout, OTP)
     if (!pathname.startsWith('/api/auth/')) {
       if (!session) {
         return new NextResponse(
@@ -69,10 +71,14 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next()
   }
 
-  // 5. User is on login page
+  // 5. Root path ("/") is the public marketing website — always allow through
+  if (pathname === '/') {
+    return NextResponse.next()
+  }
+
+  // 6. User is on login page
   if (pathname === '/login') {
     if (session) {
-      // Already authenticated -> redirect to dashboard
       const nextUrl = req.nextUrl.clone()
       nextUrl.pathname = '/dashboard'
       return NextResponse.redirect(nextUrl)
@@ -80,7 +86,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next()
   }
 
-  // 6. Check if route requires authentication
+  // 7. Check if route requires authentication
   const isProtected = PROTECTED_UI_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   )
@@ -92,13 +98,6 @@ export async function middleware(req: NextRequest) {
       loginUrl.searchParams.set('next', pathname)
       return NextResponse.redirect(loginUrl)
     }
-  }
-
-  // 7. Root path redirects to /dashboard if logged in, else /login
-  if (pathname === '/') {
-    const redirectUrl = req.nextUrl.clone()
-    redirectUrl.pathname = session ? '/dashboard' : '/login'
-    return NextResponse.redirect(redirectUrl)
   }
 
   return NextResponse.next()

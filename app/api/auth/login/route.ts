@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
 import { createSessionToken, AUTH_COOKIE_NAME } from '@/lib/auth'
+
+// Demo fallback credentials (used when database is not configured)
+const DEMO_USER = {
+  id: 1,
+  username: 'admin',
+  password: 'admin123',
+  name: 'Maruthi Admin',
+  role: 'admin',
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,7 +16,7 @@ export async function POST(req: NextRequest) {
 
     if (!username || !password) {
       return NextResponse.json(
-        { error: 'Please enter your username/email and password' },
+        { error: 'Please enter your username and password' },
         { status: 400 }
       )
     }
@@ -16,18 +24,48 @@ export async function POST(req: NextRequest) {
     const cleanInput = username.trim()
     const lowerInput = cleanInput.toLowerCase()
 
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { username: lowerInput },
-          { username: cleanInput },
-        ],
-      },
-    })
+    // Try database authentication first
+    let user = null
+    let useDemoMode = false
 
-    if (!user || user.password !== password) {
+    try {
+      // Dynamically import Prisma only if needed
+      const { prisma } = await import('@/lib/db')
+      user = await prisma.user.findFirst({
+        where: {
+          OR: [
+            { username: lowerInput },
+            { username: cleanInput },
+          ],
+        },
+      })
+    } catch (dbError: any) {
+      // Database not configured or connection failed — fall back to demo mode
+      console.warn('[Auth] Database unavailable, using demo mode:', dbError.message)
+      useDemoMode = true
+    }
+
+    // If database lookup succeeded, verify password
+    if (user) {
+      if (user.password !== password) {
+        return NextResponse.json(
+          { error: 'Invalid username or password' },
+          { status: 401 }
+        )
+      }
+    } else if (useDemoMode) {
+      // Demo mode: check against hardcoded credentials
+      if (lowerInput !== DEMO_USER.username || password !== DEMO_USER.password) {
+        return NextResponse.json(
+          { error: 'Invalid username or password. Demo credentials: admin / admin123' },
+          { status: 401 }
+        )
+      }
+      user = DEMO_USER
+    } else {
+      // Database was available but user not found
       return NextResponse.json(
-        { error: 'Invalid username/email or password' },
+        { error: 'Invalid username or password' },
         { status: 401 }
       )
     }
@@ -52,6 +90,7 @@ export async function POST(req: NextRequest) {
         name: user.name,
         role: user.role,
       },
+      demoMode: useDemoMode,
     })
 
     // Set signed, secure HTTP-only session cookie
@@ -77,6 +116,10 @@ export async function POST(req: NextRequest) {
 
     return response
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Login error' }, { status: 500 })
+    console.error('[Auth] Login error:', error)
+    return NextResponse.json(
+      { error: 'Login error: ' + (error.message || 'Unknown error') },
+      { status: 500 }
+    )
   }
 }

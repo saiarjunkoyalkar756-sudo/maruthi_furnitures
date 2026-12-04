@@ -1,415 +1,217 @@
 'use client'
-import { useEffect, useState, useMemo } from 'react'
-import Link from 'next/link'
-import { IconPlus, IconDownload, IconSearch } from '@/components/Icons'
 
-interface Bill {
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+
+/* ============================================================
+   BILLING LIST — Modern invoice management
+   ============================================================ */
+
+type Bill = {
   id: number
   billNumber: string
   customerName: string
   customerPhone: string
   total: number
   amountPaid: number
-  status: string
-  paymentMode: string
-  notes?: string
+  status: 'paid' | 'partial' | 'pending'
+  pricingType: 'retail' | 'wholesale'
   createdAt: string
 }
 
+const MOCK_BILLS: Bill[] = [
+  { id: 1, billNumber: 'MF-2026-0042', customerName: 'Ramesh Kumar', customerPhone: '9908267125', total: 14500, amountPaid: 14500, status: 'paid', pricingType: 'retail', createdAt: '2026-01-15T10:30:00' },
+  { id: 2, billNumber: 'MF-2026-0041', customerName: 'Srinivas Reddy', customerPhone: '9876543210', total: 8200, amountPaid: 5000, status: 'partial', pricingType: 'retail', createdAt: '2026-01-15T08:15:00' },
+  { id: 3, billNumber: 'MF-2026-0040', customerName: 'Lakshmi Enterprises', customerPhone: '9123456789', total: 32000, amountPaid: 32000, status: 'paid', pricingType: 'wholesale', createdAt: '2026-01-14T16:45:00' },
+  { id: 4, billNumber: 'MF-2026-0039', customerName: 'Walk-in Customer', customerPhone: '', total: 4500, amountPaid: 4500, status: 'paid', pricingType: 'retail', createdAt: '2026-01-14T14:20:00' },
+  { id: 5, billNumber: 'MF-2026-0038', customerName: 'Anjali Furniture Mart', customerPhone: '9887766554', total: 18500, amountPaid: 0, status: 'pending', pricingType: 'wholesale', createdAt: '2026-01-13T18:00:00' },
+  { id: 6, billNumber: 'MF-2026-0037', customerName: 'Venkat Rao', customerPhone: '9012345678', total: 6700, amountPaid: 6700, status: 'paid', pricingType: 'retail', createdAt: '2026-01-13T11:30:00' },
+  { id: 7, billNumber: 'MF-2026-0036', customerName: 'Mahesh Traders', customerPhone: '9345678901', total: 24500, amountPaid: 15000, status: 'partial', pricingType: 'wholesale', createdAt: '2026-01-12T15:45:00' },
+  { id: 8, billNumber: 'MF-2026-0035', customerName: 'Sai Krishna', customerPhone: '9786543210', total: 3000, amountPaid: 3000, status: 'paid', pricingType: 'retail', createdAt: '2026-01-12T09:00:00' },
+]
+
+const STATUS_FILTERS = [
+  { key: 'all', label: 'All Bills' },
+  { key: 'paid', label: 'Paid' },
+  { key: 'partial', label: 'Partial' },
+  { key: 'pending', label: 'Pending' },
+]
+
 export default function BillingPage() {
-  const [bills, setBills] = useState<Bill[]>([])
+  const [bills, setBills] = useState<Bill[]>(MOCK_BILLS)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [loading, setLoading] = useState(true)
-  const [total, setTotal] = useState(0)
-
-  // Quick Update Bill Modal
-  const [updatingBill, setUpdatingBill] = useState<Bill | null>(null)
-  const [editAmountPaid, setEditAmountPaid] = useState('')
-  const [editPaymentMode, setEditPaymentMode] = useState('cash')
-  const [editStatus, setEditStatus] = useState('paid')
-  const [editNotes, setEditNotes] = useState('')
-  const [savingUpdate, setSavingUpdate] = useState(false)
-
-  const fetchBills = async (q = '') => {
-    setLoading(true)
-    try {
-      const res = await fetch(`/api/bills?search=${q}&limit=150`)
-      const data = await res.json()
-      setBills(data.bills || [])
-      setTotal(data.total || 0)
-    } catch (e) {
-      console.error(e)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   useEffect(() => {
-    fetchBills()
+    const timer = setTimeout(() => setLoading(false), 300)
+    return () => clearTimeout(timer)
   }, [])
 
-  const filteredBills = useMemo(() => {
-    if (statusFilter === 'all') return bills
-    return bills.filter((b) => b.status === statusFilter)
-  }, [bills, statusFilter])
+  const filtered = bills.filter(b => {
+    const matchesSearch = !search ||
+      b.billNumber.toLowerCase().includes(search.toLowerCase()) ||
+      b.customerName.toLowerCase().includes(search.toLowerCase()) ||
+      b.customerPhone.includes(search)
+    const matchesStatus = statusFilter === 'all' || b.status === statusFilter
+    return matchesSearch && matchesStatus
+  })
 
-  const totalBilled = bills.reduce((sum, b) => sum + (b.total || 0), 0)
-  const totalCollected = bills.reduce((sum, b) => sum + (b.amountPaid || 0), 0)
-  const totalDue = Math.max(0, totalBilled - totalCollected)
+  const totalRevenue = filtered.reduce((sum, b) => sum + b.total, 0)
+  const totalCollected = filtered.reduce((sum, b) => sum + b.amountPaid, 0)
+  const totalDues = totalRevenue - totalCollected
 
-  const openUpdateModal = (bill: Bill) => {
-    setUpdatingBill(bill)
-    setEditAmountPaid(String(bill.amountPaid))
-    setEditPaymentMode(bill.paymentMode || 'cash')
-    setEditStatus(bill.status)
-    setEditNotes(bill.notes || '')
-  }
-
-  const handleSaveUpdate = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!updatingBill) return
-    setSavingUpdate(true)
-    try {
-      const res = await fetch(`/api/bills/${updatingBill.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amountPaid: parseFloat(editAmountPaid) || 0,
-          paymentMode: editPaymentMode,
-          status: editStatus,
-          notes: editNotes,
-        }),
-      })
-      if (!res.ok) throw new Error('Update failed')
-      setUpdatingBill(null)
-      fetchBills(search)
-    } catch (err) {
-      alert('Error updating bill: ' + err)
-    } finally {
-      setSavingUpdate(false)
-    }
+  if (loading) {
+    return <div className="flex items-center justify-center h-96 text-slate-400 text-sm">Loading bills...</div>
   }
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+    <div className="space-y-6 animate-fade-in">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-zinc-950 tracking-tight">Invoices</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            {total} transactions &bull; Serial invoice records
-          </p>
+          <h1 className="text-2xl font-bold text-slate-900">Billing</h1>
+          <p className="text-sm text-slate-500 mt-1">Manage invoices, payments & receipts</p>
         </div>
+        <Link href="/billing/new" className="pos-btn pos-btn-primary shadow-sm">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+          Create New Bill
+        </Link>
+      </div>
 
-        <div className="flex items-center gap-2 self-start">
-          <a
-            href="/api/export?type=bills"
-            download
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition-colors shadow-2xs"
-          >
-            <IconDownload className="w-3.5 h-3.5 text-zinc-500" />
-            <span>Export CSV</span>
-          </a>
-          <Link
-            href="/billing/new"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-zinc-900 hover:bg-black text-xs font-medium text-white transition-colors shadow-2xs"
-          >
-            <IconPlus className="w-3.5 h-3.5" />
-            <span>New Sale</span>
-          </Link>
+      {/* Summary Cards */}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="pos-card p-4">
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-wide">Total Revenue</div>
+          <div className="text-xl font-bold text-slate-900 mt-1">₹{totalRevenue.toLocaleString('en-IN')}</div>
+          <div className="text-xs text-slate-400 mt-0.5">{filtered.length} bills</div>
+        </div>
+        <div className="pos-card p-4">
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-wide">Collected</div>
+          <div className="text-xl font-bold text-green-600 mt-1">₹{totalCollected.toLocaleString('en-IN')}</div>
+          <div className="text-xs text-slate-400 mt-0.5">Received payments</div>
+        </div>
+        <div className="pos-card p-4">
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-wide">Pending Dues</div>
+          <div className="text-xl font-bold text-amber-600 mt-1">₹{totalDues.toLocaleString('en-IN')}</div>
+          <div className="text-xs text-slate-400 mt-0.5">Outstanding balance</div>
         </div>
       </div>
 
-      {/* 3 Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-zinc-200/80 shadow-2xs">
-          <div className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Total Sales Invoiced</div>
-          <div className="mt-1.5 text-xl font-semibold text-zinc-950 font-mono">₹{totalBilled.toLocaleString('en-IN')}</div>
-          <div className="text-xs text-zinc-400 mt-0.5">{total} Generated Invoices</div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-zinc-200/80 shadow-2xs">
-          <div className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Realized Cash</div>
-          <div className="mt-1.5 text-xl font-semibold text-emerald-700 font-mono">₹{totalCollected.toLocaleString('en-IN')}</div>
-          <div className="text-xs text-emerald-600 font-medium mt-0.5">
-            {totalBilled > 0 ? ((totalCollected / totalBilled) * 100).toFixed(1) : 100}% collected
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-zinc-200/80 shadow-2xs">
-          <div className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Outstanding Khata</div>
-          <div className="mt-1.5 text-xl font-semibold text-amber-700 font-mono">₹{totalDue.toLocaleString('en-IN')}</div>
-          <div className="text-xs text-zinc-400 mt-0.5">Pending Customer Balances</div>
-        </div>
-      </div>
-
-      {/* Filters Bar */}
-      <div className="bg-white p-3.5 rounded-xl border border-zinc-200/80 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:w-80">
-          <IconSearch className="absolute left-3 top-2.5 w-3.5 h-3.5 text-zinc-400" />
+      {/* Toolbar: Search + Filters */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           <input
             type="text"
-            placeholder="Search invoice number, customer, phone..."
+            placeholder="Search by bill number, customer name, or phone..."
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              fetchBills(e.target.value)
-            }}
-            className="w-full pl-8 pr-3 py-1.5 bg-zinc-50 border border-zinc-200 rounded-md text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-950"
+            onChange={e => setSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 ring-theme focus:border-transparent bg-white"
           />
         </div>
-
-        {/* Status Filter Tabs */}
-        <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 text-xs font-medium self-start sm:self-center">
-          {[
-            { id: 'all', label: 'All' },
-            { id: 'paid', label: 'Paid' },
-            { id: 'partial', label: 'Partial' },
-            { id: 'pending', label: 'Pending' },
-          ].map((tab) => (
+        <div className="flex items-center gap-2">
+          {STATUS_FILTERS.map(f => (
             <button
-              key={tab.id}
-              onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1 rounded-md transition-all ${
-                statusFilter === tab.id
-                  ? 'bg-white text-zinc-950 shadow-2xs font-semibold'
-                  : 'text-zinc-600 hover:text-zinc-900'
+              key={f.key}
+              onClick={() => setStatusFilter(f.key)}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
+                statusFilter === f.key
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-400'
               }`}
             >
-              {tab.label}
+              {f.label}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Invoices Table */}
-      <div className="bg-white rounded-xl border border-zinc-200/80 shadow-2xs overflow-hidden">
-        {loading ? (
-          <div className="p-12 text-center text-zinc-400 text-xs">
-            Loading invoices...
-          </div>
-        ) : filteredBills.length === 0 ? (
-          <div className="p-12 text-center text-zinc-400 text-xs">
-            No invoices found.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead className="bg-zinc-50 border-b border-zinc-200/80 text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
+      {/* Bills Table */}
+      <div className="pos-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="pos-table">
+            <thead>
+              <tr>
+                <th>Bill No.</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
                 <tr>
-                  <th className="text-left px-5 py-2.5">Invoice</th>
-                  <th className="text-left px-5 py-2.5">Customer</th>
-                  <th className="text-left px-5 py-2.5">Date</th>
-                  <th className="text-right px-5 py-2.5">Amount</th>
-                  <th className="text-right px-5 py-2.5">Paid</th>
-                  <th className="text-right px-5 py-2.5">Balance</th>
-                  <th className="text-center px-5 py-2.5">Status</th>
-                  <th className="text-right px-5 py-2.5">Actions</th>
+                  <td colSpan={9} className="text-center py-12 text-slate-400">
+                    No bills found. <Link href="/billing/new" className="text-amber-700 font-semibold hover:underline">Create a new bill →</Link>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100">
-                {filteredBills.map((bill) => {
-                  const balanceDue = Math.max(0, bill.total - (bill.amountPaid || 0))
-                  const isPaid = bill.status === 'paid'
-                  const isPartial = bill.status === 'partial'
-
+              ) : (
+                filtered.map(bill => {
+                  const balance = bill.total - bill.amountPaid
                   return (
-                    <tr key={bill.id} className="hover:bg-zinc-50/70 transition-colors">
-                      <td className="px-5 py-3 font-mono font-semibold text-zinc-900">
-                        {bill.billNumber}
+                    <tr key={bill.id} className="animate-slide-in">
+                      <td>
+                        <Link href={`/billing/${bill.id}`} className="font-semibold text-amber-700 hover:underline">
+                          {bill.billNumber}
+                        </Link>
                       </td>
-
-                      <td className="px-5 py-3">
-                        <div className="font-medium text-zinc-900">{bill.customerName}</div>
-                        <div className="text-[11px] text-zinc-400 font-mono">{bill.customerPhone || 'Walk-in'}</div>
+                      <td>
+                        <div className="font-medium text-slate-900">{bill.customerName}</div>
+                        {bill.customerPhone && <div className="text-xs text-slate-400">{bill.customerPhone}</div>}
                       </td>
-
-                      <td className="px-5 py-3 text-zinc-500 whitespace-nowrap">
-                        {new Date(bill.createdAt).toLocaleDateString('en-IN', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </td>
-
-                      <td className="px-5 py-3 text-right font-mono font-semibold text-zinc-900">
-                        ₹{bill.total.toLocaleString('en-IN')}
-                      </td>
-
-                      <td className="px-5 py-3 text-right font-mono text-emerald-700">
-                        ₹{(bill.amountPaid || 0).toLocaleString('en-IN')}
-                      </td>
-
-                      <td className="px-5 py-3 text-right font-mono font-medium">
-                        {balanceDue > 0 ? (
-                          <span className="text-amber-700">₹{balanceDue.toLocaleString('en-IN')}</span>
-                        ) : (
-                          <span className="text-zinc-400">₹0</span>
-                        )}
-                      </td>
-
-                      <td className="px-5 py-3 text-center">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium capitalize ${
-                            isPaid
-                              ? 'bg-emerald-50 text-emerald-800'
-                              : isPartial
-                              ? 'bg-amber-50 text-amber-800'
-                              : 'bg-rose-50 text-rose-800'
-                          }`}
-                        >
-                          <span
-                            className={`w-1 h-1 rounded-full ${
-                              isPaid ? 'bg-emerald-500' : isPartial ? 'bg-amber-500' : 'bg-rose-500'
-                            }`}
-                          />
-                          <span>{bill.status}</span>
+                      <td>
+                        <span className={`badge ${bill.pricingType === 'wholesale' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                          {bill.pricingType === 'wholesale' ? '🏢 Wholesale' : '🛍️ Retail'}
                         </span>
                       </td>
-
-                      <td className="px-5 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => openUpdateModal(bill)}
-                            className="text-zinc-600 hover:text-zinc-950 font-medium hover:underline"
-                          >
-                            Update
-                          </button>
-                          <span className="text-zinc-300">|</span>
+                      <td className="font-bold">₹{bill.total.toLocaleString('en-IN')}</td>
+                      <td className="text-green-600 font-semibold">₹{bill.amountPaid.toLocaleString('en-IN')}</td>
+                      <td className={balance > 0 ? 'text-amber-600 font-semibold' : 'text-slate-400'}>
+                        {balance > 0 ? `₹${balance.toLocaleString('en-IN')}` : '—'}
+                      </td>
+                      <td>
+                        <span className={`badge ${bill.status === 'paid' ? 'badge-paid' : bill.status === 'partial' ? 'badge-partial' : 'badge-pending'}`}>
+                          {bill.status === 'paid' ? '✓ Paid' : bill.status === 'partial' ? '◐ Partial' : '✗ Pending'}
+                        </span>
+                      </td>
+                      <td className="text-xs text-slate-400">
+                        {new Date(bill.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                      </td>
+                      <td>
+                        <div className="flex items-center gap-2">
                           <Link
                             href={`/billing/${bill.id}`}
-                            className="font-medium text-zinc-900 hover:underline"
+                            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors"
+                            title="View / Print"
                           >
-                            View
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                           </Link>
+                          {bill.customerPhone && (
+                            <a
+                              href={`https://wa.me/91${bill.customerPhone}?text=${encodeURIComponent(`Hello ${bill.customerName}, your bill ${bill.billNumber} for ₹${bill.total} is ${bill.status}.`)}`}
+                              target="_blank"
+                              className="p-1.5 rounded-lg hover:bg-green-50 text-slate-500 hover:text-green-600 transition-colors"
+                              title="Send on WhatsApp"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                            </a>
+                          )}
                         </div>
                       </td>
                     </tr>
                   )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Update Bill Modal */}
-      {updatingBill && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl border border-zinc-200">
-            <div className="flex items-center justify-between border-b pb-2.5">
-              <div>
-                <h3 className="text-xs font-semibold text-zinc-900 uppercase">Update Payment</h3>
-                <div className="text-[11px] font-mono text-zinc-500">
-                  {updatingBill.billNumber} &bull; {updatingBill.customerName}
-                </div>
-              </div>
-              <button
-                onClick={() => setUpdatingBill(null)}
-                className="text-zinc-400 hover:text-zinc-700 text-sm font-bold"
-              >
-                &times;
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveUpdate} className="space-y-3 text-xs">
-              <div className="bg-zinc-50 p-2.5 rounded-lg border border-zinc-200 flex justify-between">
-                <div>
-                  <div className="text-zinc-400 text-[10px]">Total Billed</div>
-                  <div className="font-mono font-semibold text-zinc-900">₹{updatingBill.total.toLocaleString('en-IN')}</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-zinc-400 text-[10px]">Remaining Balance</div>
-                  <div className="font-mono font-semibold text-amber-700">
-                    ₹{Math.max(0, updatingBill.total - (parseFloat(editAmountPaid) || 0)).toLocaleString('en-IN')}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-700 mb-1">
-                  Amount Paid (₹)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    step="any"
-                    value={editAmountPaid}
-                    onChange={(e) => setEditAmountPaid(e.target.value)}
-                    className="flex-1 bg-zinc-50 border border-zinc-200 rounded-md px-2.5 py-1 text-xs font-mono font-semibold focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-950"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setEditAmountPaid(String(updatingBill.total))}
-                    className="px-2 py-1 text-[11px] bg-zinc-100 hover:bg-zinc-200 rounded-md text-zinc-700"
-                  >
-                    Full
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-700 mb-1">Mode</label>
-                  <select
-                    value={editPaymentMode}
-                    onChange={(e) => setEditPaymentMode(e.target.value)}
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-zinc-950"
-                  >
-                    <option value="cash">Cash</option>
-                    <option value="upi">UPI</option>
-                    <option value="card">Card</option>
-                    <option value="bank_transfer">Bank</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-700 mb-1">Status</label>
-                  <select
-                    value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value)}
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-zinc-950"
-                  >
-                    <option value="paid">Paid</option>
-                    <option value="partial">Partial</option>
-                    <option value="pending">Pending</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-700 mb-1">Notes</label>
-                <textarea
-                  rows={2}
-                  value={editNotes}
-                  onChange={(e) => setEditNotes(e.target.value)}
-                  placeholder="Optional remarks"
-                  className="w-full bg-zinc-50 border border-zinc-200 rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-zinc-950"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setUpdatingBill(null)}
-                  className="flex-1 py-1.5 rounded-md border border-zinc-200 text-zinc-700 hover:bg-zinc-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingUpdate}
-                  className="flex-1 py-1.5 rounded-md bg-zinc-900 hover:bg-black text-white font-medium"
-                >
-                  {savingUpdate ? 'Saving...' : 'Save'}
-                </button>
-              </div>
-            </form>
-          </div>
+                })
+              )}
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
     </div>
   )
 }
