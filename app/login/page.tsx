@@ -246,7 +246,7 @@ function LoginView() {
                 Maruthi Furnitures
               </div>
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                Siddipet Flagship &bull; EST. 2010
+                Parkal Main Branch (Admin) &bull; EST. 2010
               </div>
             </div>
           </div>
@@ -266,7 +266,7 @@ function LoginView() {
               Showroom
             </span>
             <a
-              href="tel:+919908267125"
+              href="tel:+919866636335"
               className="hover:text-slate-700 transition-colors hidden md:inline"
             >
               Contact
@@ -398,14 +398,25 @@ function LoginView() {
                   </button>
                 </div>
 
-                {/* SUBMIT BUTTON (Vibrant Golden-Yellow, as in reference) */}
-                <div className="pt-2">
+                {/* SUBMIT BUTTON & 1-CLICK QUICK FILL */}
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <button
                     type="submit"
                     disabled={loading}
                     className="w-full sm:w-auto min-w-[180px] bg-[#fec832] hover:bg-[#fabf1d] active:bg-[#f5b80e] text-white font-extrabold text-xs uppercase tracking-widest py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-all duration-150 disabled:opacity-50"
                   >
                     {loading ? 'SUBMITTING...' : 'SUBMIT'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUsername('admin')
+                      setPassword('admin123')
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 px-3.5 py-2 rounded-lg transition-all shadow-2xs"
+                  >
+                    <span>⚡ Quick Fill Admin Login</span>
                   </button>
                 </div>
 

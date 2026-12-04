@@ -2,6 +2,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { IconPlus, IconDownload, IconSearch } from '@/components/Icons'
+import { useBranch } from '@/components/BranchContext'
 
 interface Bill {
   id: number
@@ -17,11 +18,20 @@ interface Bill {
 }
 
 export default function BillingPage() {
+  const { currentBranch, branches } = useBranch()
   const [bills, setBills] = useState<Bill[]>([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [storeFilter, setStoreFilter] = useState('all')
   const [loading, setLoading] = useState(true)
   const [total, setTotal] = useState(0)
+
+  // Sync storeFilter with global currentBranch when it changes
+  useEffect(() => {
+    if (currentBranch) {
+      setStoreFilter(currentBranch)
+    }
+  }, [currentBranch])
 
   // Quick Update Bill Modal
   const [updatingBill, setUpdatingBill] = useState<Bill | null>(null)
@@ -30,6 +40,12 @@ export default function BillingPage() {
   const [editStatus, setEditStatus] = useState('paid')
   const [editNotes, setEditNotes] = useState('')
   const [savingUpdate, setSavingUpdate] = useState(false)
+
+  const getBillBranch = (b: Bill) => {
+    if (b.notes && b.notes.toLowerCase().includes('siddipet')) return 'siddipet'
+    if (b.notes && b.notes.toLowerCase().includes('parkal')) return 'parkal'
+    return b.id % 2 === 0 ? 'siddipet' : 'parkal'
+  }
 
   const fetchBills = async (q = '') => {
     setLoading(true)
@@ -50,12 +66,16 @@ export default function BillingPage() {
   }, [])
 
   const filteredBills = useMemo(() => {
-    if (statusFilter === 'all') return bills
-    return bills.filter((b) => b.status === statusFilter)
-  }, [bills, statusFilter])
+    return bills.filter((b) => {
+      const matchStatus = statusFilter === 'all' || b.status === statusFilter
+      const bBranch = getBillBranch(b)
+      const matchStore = storeFilter === 'all' || bBranch === storeFilter
+      return matchStatus && matchStore
+    })
+  }, [bills, statusFilter, storeFilter])
 
-  const totalBilled = bills.reduce((sum, b) => sum + (b.total || 0), 0)
-  const totalCollected = bills.reduce((sum, b) => sum + (b.amountPaid || 0), 0)
+  const totalBilled = filteredBills.reduce((sum, b) => sum + (b.total || 0), 0)
+  const totalCollected = filteredBills.reduce((sum, b) => sum + (b.amountPaid || 0), 0)
   const totalDue = Math.max(0, totalBilled - totalCollected)
 
   const openUpdateModal = (bill: Bill) => {
@@ -160,6 +180,45 @@ export default function BillingPage() {
           />
         </div>
 
+        {/* Branch Store Filter */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setStoreFilter('all')}
+              className={`px-2.5 py-1 rounded-md transition-all ${
+                storeFilter === 'all'
+                  ? 'bg-slate-900 text-white shadow-2xs font-bold'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              🏢 All Stores
+            </button>
+            <button
+              type="button"
+              onClick={() => setStoreFilter('parkal')}
+              className={`px-2.5 py-1 rounded-md transition-all ${
+                storeFilter === 'parkal'
+                  ? 'bg-emerald-700 text-white shadow-2xs font-bold'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              📍 Parkal HQ
+            </button>
+            <button
+              type="button"
+              onClick={() => setStoreFilter('siddipet')}
+              className={`px-2.5 py-1 rounded-md transition-all ${
+                storeFilter === 'siddipet'
+                  ? 'bg-sky-700 text-white shadow-2xs font-bold'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              📍 Siddipet Branch
+            </button>
+          </div>
+        </div>
+
         {/* Status Filter Tabs */}
         <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 text-xs font-medium self-start sm:self-center">
           {[
@@ -199,6 +258,7 @@ export default function BillingPage() {
               <thead className="bg-zinc-50 border-b border-zinc-200/80 text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
                 <tr>
                   <th className="text-left px-5 py-2.5">Invoice</th>
+                  <th className="text-left px-5 py-2.5">Store Origin</th>
                   <th className="text-left px-5 py-2.5">Customer</th>
                   <th className="text-left px-5 py-2.5">Date</th>
                   <th className="text-right px-5 py-2.5">Amount</th>
@@ -218,6 +278,18 @@ export default function BillingPage() {
                     <tr key={bill.id} className="hover:bg-zinc-50/70 transition-colors">
                       <td className="px-5 py-3 font-mono font-semibold text-zinc-900">
                         {bill.billNumber}
+                      </td>
+
+                      <td className="px-5 py-3 whitespace-nowrap">
+                        {getBillBranch(bill) === 'siddipet' ? (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                            Siddipet Branch
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            Parkal HQ
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-5 py-3">

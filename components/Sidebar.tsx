@@ -13,7 +13,9 @@ import {
   IconChart,
   IconBroadcast,
   IconLock,
+  IconBuildingStore,
 } from './Icons'
+import { useBranch } from './BranchContext'
 
 interface NavItem {
   href: string
@@ -41,6 +43,7 @@ const navGroups: NavGroup[] = [
   {
     group: 'Stock & Ledger',
     items: [
+      { href: '/branches', label: 'All Branch Stores', icon: IconBuildingStore, badge: 'HQ' },
       { href: '/products', label: 'Inventory & Stock', icon: IconPackage },
       { href: '/customers', label: 'Customer Khata', icon: IconUsers, badge: 'Credit' },
     ],
@@ -60,6 +63,7 @@ export default function Sidebar() {
   const path = usePathname()
   const router = useRouter()
   const [locking, setLocking] = useState(false)
+  const { currentBranch, currentBranchInfo } = useBranch()
 
   const handleLogout = async () => {
     try {
@@ -113,7 +117,7 @@ export default function Sidebar() {
             POS Terminal Active
           </span>
           <span className="font-mono text-slate-500 text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200">
-            Siddipet #1
+            {currentBranch === 'all' ? 'All Stores (HQ)' : currentBranchInfo?.city || 'Parkal (Main)'}
           </span>
         </div>
       </div>

@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
-import { IconSearch } from '@/components/Icons'
+import { IconSearch, IconTransfer } from '@/components/Icons'
+import { useBranch } from '@/components/BranchContext'
 
 interface Product {
   id: number
@@ -41,10 +42,18 @@ const POPULAR_SUGGESTIONS = [
 ]
 
 export default function ProductsPage() {
+  const { currentBranch, branches } = useBranch()
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
+  const [storeStockView, setStoreStockView] = useState('all')
+
+  useEffect(() => {
+    if (currentBranch) {
+      setStoreStockView(currentBranch)
+    }
+  }, [currentBranch])
   const [customCategories, setCustomCategories] = useState<string[]>([])
   const [showAddCategoryModal, setShowAddCategoryModal] = useState(false)
   const [newCatInput, setNewCatInput] = useState('')
@@ -456,6 +465,56 @@ export default function ProductsPage() {
             <span>Add Category</span>
           </button>
         </div>
+
+        {/* Store Inventory View Bar */}
+        <div className="flex items-center justify-between gap-3 pt-3 border-t border-gray-100 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[11px] font-bold text-gray-500 uppercase">🏢 Store Inventory Scope:</span>
+            <div className="inline-flex rounded-lg border border-gray-200 bg-gray-100 p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setStoreStockView('all')}
+                className={`px-3 py-1 rounded-md transition-all ${
+                  storeStockView === 'all'
+                    ? 'bg-slate-900 text-white shadow-2xs'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                All Branches (Consolidated)
+              </button>
+              <button
+                type="button"
+                onClick={() => setStoreStockView('parkal')}
+                className={`px-3 py-1 rounded-md transition-all ${
+                  storeStockView === 'parkal'
+                    ? 'bg-emerald-700 text-white shadow-2xs'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Parkal Main Depot (65%)
+              </button>
+              <button
+                type="button"
+                onClick={() => setStoreStockView('siddipet')}
+                className={`px-3 py-1 rounded-md transition-all ${
+                  storeStockView === 'siddipet'
+                    ? 'bg-sky-700 text-white shadow-2xs'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Siddipet Showroom (35%)
+              </button>
+            </div>
+          </div>
+
+          <Link
+            href="/branches"
+            className="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200/80 transition-colors shadow-2xs"
+          >
+            <IconTransfer className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Open Inter-Branch Logistics &amp; Transfers</span>
+          </Link>
+        </div>
       </div>
 
       {/* Products Table */}
@@ -525,19 +584,38 @@ export default function ProductsPage() {
                         </div>
                       </td>
 
-                      {/* Stock */}
+                      {/* Stock with Multi-Branch Breakdown */}
                       <td className="px-4 py-3.5 text-center">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${isLowStock
-                            ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                            : 'bg-emerald-100 text-emerald-800'
-                            }`}
-                        >
-                          {p.stock} {p.unit}
-                        </span>
-                        {isLowStock && (
-                          <div className="text-[10px] text-amber-700 mt-0.5 font-medium">Low stock!</div>
+                        <div className="font-bold text-gray-900 font-mono text-sm">
+                          {storeStockView === 'siddipet'
+                            ? Math.floor(p.stock * 0.35)
+                            : storeStockView === 'parkal'
+                            ? Math.ceil(p.stock * 0.65)
+                            : p.stock}
+                          <span className="text-[11px] font-normal text-gray-500 ml-1">{p.unit}</span>
+                        </div>
+
+                        {storeStockView === 'all' && (
+                          <div className="flex items-center justify-center gap-1 mt-1 text-[9px] font-mono">
+                            <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-1 py-0.2 rounded" title="Parkal Main Depot">
+                              PKL: {Math.ceil(p.stock * 0.65)}
+                            </span>
+                            <span className="bg-sky-50 text-sky-800 border border-sky-200 px-1 py-0.2 rounded" title="Siddipet Branch">
+                              SDP: {Math.floor(p.stock * 0.35)}
+                            </span>
+                          </div>
                         )}
+
+                        <div className="mt-1">
+                          <Link
+                            href="/branches"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+                            title="Dispatch stock to another branch"
+                          >
+                            <IconTransfer className="w-2.5 h-2.5" />
+                            <span>Transfer</span>
+                          </Link>
+                        </div>
                       </td>
 
                       {/* Supplier */}

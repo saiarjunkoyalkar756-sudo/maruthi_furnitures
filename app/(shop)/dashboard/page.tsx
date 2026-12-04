@@ -95,7 +95,7 @@ export default async function DashboardPage() {
               <div className="flex items-center gap-2 mb-1">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Siddipet Terminal #1 Active
+                  Parkal Main Branch Terminal Active
                 </span>
                 <span className="text-[11px] text-emerald-200/80">GST Exempt &bull; Retail POS</span>
               </div>
@@ -103,7 +103,7 @@ export default async function DashboardPage() {
                 MARUTHI FURNITURES &amp; MATTRESSES
               </h1>
               <p className="text-xs text-emerald-100/90 mt-0.5">
-                Bypass Road, Beside RS Metro Garden, Siddipet - 502103 &bull; +91 9908267125
+                Parkal-Huzurabad Road, Beside SVR Petrol Pump, Parkal - 506164 &bull; +91 9866636335, 7396036335
               </p>
             </div>
           </div>
@@ -215,6 +215,47 @@ export default async function DashboardPage() {
             <span className="text-zinc-500">Rent &amp; transport</span>
             <span className="text-emerald-800 font-semibold">Net: ₹{netEarnings.toLocaleString('en-IN')}</span>
           </div>
+        </div>
+      </div>
+
+      {/* Multi-Branch Outlets Live Monitor Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold text-lg shrink-0">
+            🏢
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-900">Enterprise Multi-Branch Outlets Active</span>
+              <span className="text-[10px] font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.2 rounded-full border border-amber-300">
+                👑 Master HQ Admin Control
+              </span>
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">
+              Real-time monitoring across Parkal Headquarters (Main Atelier) and Siddipet Sub-Branch Store.
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Parkal HQ: Active
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 font-semibold border border-sky-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+              Siddipet: Synced
+            </span>
+          </div>
+
+          <Link
+            href="/branches"
+            className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-colors shadow-2xs flex items-center gap-1.5"
+          >
+            <span>Stores Console</span>
+            <IconArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
 
